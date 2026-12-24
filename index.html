@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BLOCKED SOULS</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    background: #0b0a0f;
+    color: #e6e1d6;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+  #gameContainer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #07060a;
+  }
+  canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    background: #14121d;
+    box-shadow: 0 0 30px rgba(0,0,0,0.9);
+  }
+  #hud {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .panel {
+    background: rgba(15, 13, 22, 0.85);
+    border: 2px solid #4a3f55;
+    padding: 6px 10px;
+    border-radius: 4px;
+    pointer-events: auto;
+  }
+  .hearts { color: #e63946; font-size: 18px; letter-spacing: 2px; font-weight: bold; }
+  .stats { font-size: 12px; color: #b8b0c4; margin-top: 3px; }
+  .top-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  button {
+    background: #231d2e;
+    color: #f0ead6;
+    border: 2px solid #6b5b7b;
+    padding: 5px 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  button:active { background: #3b314d; transform: scale(0.96); }
+  #minimap {
+    margin-top: 6px;
+    display: grid;
+    grid-template-columns: repeat(5, 14px);
+    grid-template-rows: repeat(5, 14px);
+    gap: 2px;
+    background: rgba(10, 9, 15, 0.8);
+    padding: 4px;
+    border: 2px solid #3c3347;
+  }
+  .mm-cell { width: 14px; height: 14px; background: transparent; border-radius: 2px; }
+  .mm-visited { background: #4a4259; }
+  .mm-current { background: #f4a261; box-shadow: 0 0 5px #f4a261; }
+  .mm-boss { background: #e63946; }
+  .mm-shop { background: #e9c46a; }
+  .mm-treasure { background: #2a9d8f; }
+  .mm-secret { background: #9b5de5; }
+
+  #mobileControls {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    z-index: 15;
+  }
+  .stick-zone {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    position: relative;
+    pointer-events: auto;
+  }
+  .stick-knob {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(244, 162, 97, 0.55);
+    border: 2px solid #f4a261;
+    position: absolute;
+    top: 32px;
+    left: 32px;
+    pointer-events: none;
+  }
+  #actionBtn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(155, 93, 229, 0.45);
+    border: 2px solid #9b5de5;
+    color: #fff;
+    font-size: 11px;
+    pointer-events: auto;
+    margin-bottom: 10px;
+  }
+  #modal {
+    display: none;
+    position: absolute;
+    inset: 8%;
+    background: rgba(14, 12, 20, 0.96);
+    border: 3px solid #7f6a93;
+    z-index: 30;
+    padding: 16px;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  #modalHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #3c3347;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .grid-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .card {
+    background: #1b1726;
+    border: 1px solid #4a3f55;
+    padding: 8px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .card-title { color: #f4a261; font-weight: bold; margin-bottom: 4px; }
+  #banner {
+    position: absolute;
+    top: 22%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 8, 14, 0.88);
+    border: 2px solid #f4a261;
+    padding: 8px 18px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #f4a261;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 20;
+    text-align: center;
+  }
+  #shopOverlay {
+    display: none;
+    position: absolute;
+    bottom: 135px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 13, 22, 0.92);
+    border: 2px solid #e9c46a;
+    padding: 8px;
+    gap: 8px;
+    z-index: 25;
+  }
+</style>
+</head>
+<body>
+<div id="gameContainer">
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="panel">
+      <div class="hearts" id="hpDisplay">♥♥♥♥♥♥</div>
+      <div class="stats" id="statsDisplay">FLOOR 1: CAVERN | COINS: 15 | SHOT: 0/4</div>
+      <div class="stats" id="relicsDisplay">RELICS: Rift Blossom</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; align-items:flex-end;">
+      <div class="top-btns">
+        <button id="btnLang">RU / EN</button>
+        <button id="btnArchive">ARCHIVE</button>
+        <button id="btnBestiary">BESTIARY</button>
+        <button id="btnRestart">RESTART</button>
+      </div>
+      <div id="minimap"></div>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+  <div id="shopOverlay"></div>
+
+  <div id="mobileControls">
+    <div class="stick-zone" id="moveStick"><div class="stick-knob" id="moveKnob"></div></div>
+    <button id="actionBtn">DASH</button>
+    <div class="stick-zone" id="aimStick"><div class="stick-knob" id="aimKnob"></div></div>
+  </div>
+
+  <div id="modal">
+    <div id="modalHeader">
+      <h3 id="modalTitle">ARCHIVE</h3>
+      <button id="closeModal">X</button>
+    </div>
+    <div class="grid-list" id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const W = 640;
+const H = 360;
+canvas.width = W;
+canvas.height = H;
+
+function resizeCanvas() {
+  const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+  canvas.style.width = Math.floor(W * scale) + 'px';
+  canvas.style.height = Math.floor(H * scale) + 'px';
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+let lang = 'ru';
+const TEXT = {
+  ru: {
+    floor: 'ЭТАЖ',
+    coins: 'МОНЕТЫ',
+    shot: 'ВЫСТРЕЛ',
+    relics: 'РЕЛИКВИИ',
+    archive: 'АРХИВ',
+    bestiary: 'БЕСТИАРИЙ',
+    restart: 'ЗАНОВО',
+    dash: 'РЫВОК',
+    cleared: 'КОМНАТА ЗАЧИЩЕНА',
+    bossDefeated: 'БОСС ПОВЕРЖЕН! ОТКРЫТ ЛЮК',
+    nextFloor: 'СПУСК НА СЛЕДУЮЩИЙ ЭТАЖ',
+    gameOver: 'ВЫ ПОГИБЛИ — НАЖМИТЕ ЗАНОВО',
+    bought: 'КУПЛЕНО: ',
+    noCoins: 'НЕ ХВАТАЕТ МОНЕТ',
+    biomeNames: ['ПЕЩЕРЫ', 'ГРИБНИЦА', 'ПРЕИСПОДНЯЯ', 'СКЛЕП', 'БЕЗДНА']
+  },
+  en: {
+    floor: 'FLOOR',
+    coins: 'COINS',
+    shot: 'SHOT',
+    relics: 'RELICS',
+    archive: 'ARCHIVE',
+    bestiary: 'BESTIARY',
+    restart: 'RESTART',
+    dash: 'DASH',
+    cleared: 'ROOM CLEARED',
+    bossDefeated: 'BOSS DEFEATED! TRAPDOOR OPEN',
+    nextFloor: 'DESCENDING TO NEXT FLOOR',
+    gameOver: 'YOU DIED — PRESS RESTART',
+    bought: 'BOUGHT: ',
+    noCoins: 'NOT ENOUGH COINS',
+    biomeNames: ['CAVERN', 'FUNGAL', 'NETHER', 'CRYPT', 'ABYSS']
+  }
+};
+
+const BIOMES = [
+  { id: 'cavern', floor: '#23202e', floorAlt: '#1d1a26', wall: '#464159', wallTop: '#635c7a', accent: '#6c7a89', torch: '#ff9f1c' },
+  { id: 'fungal', floor: '#1b2826', floorAlt: '#15201e', wall: '#314d47', wallTop: '#487067', accent: '#2ec4b6', torch: '#38b000' },
+  { id: 'nether', floor: '#2b1618', floorAlt: '#221012', wall: '#59272b', wallTop: '#7d383e', accent: '#e63946', torch: '#ff5400' },
+  { id: 'crypt',  floor: '#1f2229', floorAlt: '#181a20', wall: '#3f4554', wallTop: '#5b6378', accent: '#a8dadc', torch: '#4cc9f0' },
+  { id: 'abyss',  floor: '#161124', floorAlt: '#100c1c', wall: '#322452', wallTop: '#4c387a', accent: '#9b5de5', torch: '#f15bb5' }
+];
+
+const RELIC_CATALOG = [
+  { id: 'rift_blossom', name: 'Rift Blossom', descRu: 'Каждый 4-й выстрел создаёт притягивающий разлом.', descEn: 'Every 4th shot opens a damaging pull-field.', cost: 12, color: '#9b5de5' },
+  { id: 'void_lens', name: 'Void Lens', descRu: 'Усиливает радиус и стягивание разломов Rift Blossom.', descEn: 'Strengthens Rift Blossom radius and pull effect.', cost: 15, color: '#00bbf9' },
+  { id: 'crimson_fang', name: 'Crimson Fang', descRu: '+2 урона от снарядов.', descEn: '+2 projectile damage.', cost: 10, color: '#e63946' },
+  { id: 'soul_heart', name: 'Soul Heart', descRu: '+2 максимального здоровья и лечение.', descEn: '+2 max HP and heals.', cost: 10, color: '#ff4d6d' },
+  { id: 'swift_boots', name: 'Swift Boots', descRu: '+25% к скорости бега.', descEn: '+25% movement speed.', cost: 8, color: '#f4a261' },
+  { id: 'rapid_rune', name: 'Rapid Rune', descRu: '+30% к скорости стрельбы.', descEn: '+30% fire rate.', cost: 12, color: '#fee440' },
+  { id: 'split_orb', name: 'Split Orb', descRu: 'Выстрел двумя снарядами веером.', descEn: 'Fires 2 spread projectiles.', cost: 18, color: '#00f5d4' },
+  { id: 'torch_crown', name: 'Torch Crown', descRu: 'Огненные снаряды поджигают врагов.', descEn: 'Flaming projectiles burn enemies.', cost: 14, color: '#ff9f1c' }
+];
+
+const MONSTER_TYPES = [];
+const BOSS_TYPES = [];
+const BASE_ENEMY_NAMES = [
+  'Cave Crawler', 'Spore Walker', 'Ash Imp', 'Bone Guard', 'Void Stalker',
+  'Gloom Bat', 'Fungal Brute', 'Ember Skull', 'Crypt Wraith', 'Abyssal Eye',
+  'Stone Golem', 'Mycelium Pod', 'Hell Hound', 'Tomb Knight', 'Shadow Leech'
+];
+for (let i = 0; i < 57; i++) {
+  const bIdx = i % 5;
+  MONSTER_TYPES.push({
+    id: i + 1,
+    name: `${BASE_ENEMY_NAMES[i % BASE_ENEMY_NAMES.length]} #${i + 1}`,
+    biome: bIdx,
+    hp: 10 + (i % 6) * 4,
+    speed: 45 + (i % 5) * 12,
+    ranged: i % 3 === 0,
+    color: ['#8d99ae', '#2ec4b6', '#e63946', '#a8dadc', '#9b5de5'][bIdx]
+  });
+}
+
+for (let i = 0; i < 20; i++) {
+  const bIdx = i % 5;
+  BOSS_TYPES.push({
+    id: i + 1,
+    name: `LORD OF ${BIOMES[bIdx].id.toUpperCase()} MK-${Math.floor(i / 5) + 1}`,
+    biome: bIdx,
+    hp: 110 + i * 18,
+    color: ['#ff9f1c', '#00f5d4', '#ff0054', '#4cc9f0', '#b5179e'][bIdx]
+  });
+}
+
+let state = {};
+
+function showBanner(msg) {
+  const b = document.getElementById('banner');
+  b.textContent = msg;
+  b.style.opacity = '1';
+  clearTimeout(b._t);
+  b._t = setTimeout(() => { b.style.opacity = '0'; }, 2200);
+}
+
+function initGame() {
+  state = {
+    floor: 1,
+    coins: 15,
+    shotCounter: 0,
+    player: {
+      x: W / 2,
+      y: H / 2,
+      r: 10,
+      hp: 6,
+      maxHp: 6,
+      speed: 135,
+      dmg: 4,
+      fireRate: 0.32,
+      fireCd: 0,
+      dashCd: 0,
+      invuln: 0,
+      anim: 0,
+      facing: 1,
+      relics: ['rift_blossom']
+    },
+    rooms: {},
+    currentCoord: '2,2',
+    bullets: [],
+    enemyBullets: [],
+    rifts: [],
+    particles: [],
+    pickups: [],
+    transition: 0,
+    gameOver: false
+  };
+  generateFloor(1);
+  updateHUD();
+}
+
+function generateFloor(floorNum) {
+  state.rooms = {};
+  const biomeIdx = (floorNum - 1) % BIOMES.length;
+  const coords = ['2,2'];
+  const dirs = [[1,0], [-1,0], [0,1], [0,-1]];
+
+  while (coords.length < 12) {
+    const base = coords[Math.floor(Math.random() * coords.length)].split(',').map(Number);
+    const d = dirs[Math.floor(Math.random() * dirs.length)];
+    const nx = base[0] + d[0];
+    const ny = base[1] + d[1];
+    if (nx >= 0 && nx < 5 && ny >= 0 && ny < 5) {
+      const key = `${nx},${ny}`;
+      if (!coords.includes(key)) coords.push(key);
+    }
+  }
+
+  coords.forEach((key, idx) => {
+    let type = 'combat';
+    if (idx === 0) type = 'start';
+    else if (idx === coords.length - 1) type = 'boss';
+    else if (idx === 2) type = 'treasure';
+    else if (idx === 4) type = 'shop';
+    else if (idx === 6) type = 'secret';
+    else if (idx === 8) type = 'rest';
+
+    const room = {
+      key,
+      type,
+      biomeIdx,
+      visited: idx === 0,
+      cleared: idx === 0 || type === 'shop' || type === 'rest' || type === 'treasure',
+      enemies: [],
+      props: [],
+      decor: [],
+      trapdoor: false,
+      chestOpen: false,
+      shopOffers: []
+    };
+
+    for (let i = 0; i < 24; i++) {
+      room.decor.push({
+        x: 48 + Math.random() * (W - 96),
+        y: 48 + Math.random() * (H - 96),
+        kind: i % 3
+      });
+    }
+
+    for (let i = 0; i < 6; i++) {
+      room.props.push({
+        x: 80 + Math.random() * (W - 160),
+        y: 70 + Math.random() * (H - 140),
+        hp: 2
+      });
+    }
+
+    if (type === 'shop') {
+      const pool = [...RELIC_CATALOG].sort(() => Math.random() - 0.5);
+      room.shopOffers = pool.slice(0, 4);
+    }
+
+    if (type === 'combat' || type === 'secret') {
+      const count = 3 + Math.min(4, floorNum);
+      const biomeEnemies = MONSTER_TYPES.filter(m => m.biome === biomeIdx);
+      for (let i = 0; i < count; i++) {
+        const tmpl = biomeEnemies[Math.floor(Math.random() * biomeEnemies.length)];
+        room.enemies.push({
+          ...tmpl,
+          x: 110 + Math.random() * (W - 220),
+          y: 80 + Math.random() * (H - 160),
+          maxHp: tmpl.hp + floorNum * 3,
+          hp: tmpl.hp + floorNum * 3,
+          cd: 1 + Math.random(),
+          isBoss: false
+        });
+      }
+    } else if (type === 'boss') {
+      const bossTmpl = BOSS_TYPES[(floorNum - 1) % BOSS_TYPES.length];
+      room.enemies.push({
+        ...bossTmpl,
+        x: W / 2,
+        y: H / 2 - 30,
+        maxHp: bossTmpl.hp + floorNum * 25,
+        hp: bossTmpl.hp + floorNum * 25,
+        cd: 1.2,
+        phase: 1,
+        isBoss: true
+      });
+    }
+
+    state.rooms[key] = room;
+  });
+
+  state.currentCoord = '2,2';
+  state.player.x = W / 2;
+  state.player.y = H / 2;
+  renderMinimap();
+  showBanner(`${TEXT[lang].floor} ${floorNum}: ${TEXT[lang].biomeNames[biomeIdx]}`);
+}
+
+function getNeighbors(key) {
+  const [x, y] = key.split(',').map(Number);
+  return {
+    up: state.rooms[`${x},${y-1}`] ? `${x},${y-1}` : null,
+    down: state.rooms[`${x},${y+1}`] ? `${x},${y+1}` : null,
+    left: state.rooms[`${x-1},${y}`] ? `${x-1},${y}` : null,
+    right: state.rooms[`${x+1},${y}`] ? `${x+1},${y}` : null
+  };
+}
+
+function renderMinimap() {
+  const mm = document.getElementById('minimap');
+  mm.innerHTML = '';
+  for (let y = 0; y < 5; y++) {
+    for (let x = 0; x < 5; x++) {
+      const k = `${x},${y}`;
+      const cell = document.createElement('div');
+      cell.className = 'mm-cell';
+      const r = state.rooms[k];
+      if (r && r.visited) {
+        cell.classList.add('mm-visited');
+        if (r.type === 'boss') cell.classList.add('mm-boss');
+        if (r.type === 'shop') cell.classList.add('mm-shop');
+        if (r.type === 'treasure') cell.classList.add('mm-treasure');
+        if (r.type === 'secret') cell.classList.add('mm-secret');
+        if (k === state.currentCoord) cell.classList.add('mm-current');
+      }
+      mm.appendChild(cell);
+    }
+  }
+}
+
+function updateHUD() {
+  const t = TEXT[lang];
+  const p = state.player;
+  const r = state.rooms[state.currentCoord];
+  let hearts = '';
+  for (let i = 0; i < p.maxHp; i += 2) {
+    if (p.hp >= i + 2) hearts += '♥';
+    else if (p.hp === i + 1) hearts += '♡';
+    else hearts += '·';
+  }
+  document.getElementById('hpDisplay').textContent = hearts;
+  document.getElementById('statsDisplay').textContent =
+    `${t.floor} ${state.floor}: ${t.biomeNames[r.biomeIdx]} | ${t.coins}: ${state.coins} | ${t.shot}: ${state.shotCounter}/4`;
+  const names = p.relics.map(id => RELIC_CATALOG.find(x => x.id === id)?.name || id);
+  document.getElementById('relicsDisplay').textContent = `${t.relics}: ${names.join(', ')}`;
+  document.getElementById('btnArchive').textContent = t.archive;
+  document.getElementById('btnBestiary').textContent = t.bestiary;
+  document.getElementById('btnRestart').textContent = t.restart;
+  document.getElementById('actionBtn').textContent = t.dash;
+
+  const shopEl = document.getElementById('shopOverlay');
+  if (r.type === 'shop' && r.shopOffers.length > 0) {
+    shopEl.style.display = 'flex';
+    shopEl.innerHTML = '';
+    r.shopOffers.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.textContent = `${item.name} (${item.cost})`;
+      btn.onclick = () => {
+        if (state.coins >= item.cost) {
+          state.coins -= item.cost;
+          applyRelic(item.id);
+          r.shopOffers.splice(idx, 1);
+          showBanner(t.bought + item.name);
+          updateHUD();
+        } else {
+          showBanner(t.noCoins);
+        }
+      };
+      shopEl.appendChild(btn);
+    });
+  } else {
+    shopEl.style.display = 'none';
+  }
+}
+
+function applyRelic(id) {
+  const p = state.player;
+  if (!p.relics.includes(id)) p.relics.push(id);
+  if (id === 'crimson_fang') p.dmg += 2;
+  if (id === 'soul_heart') { p.maxHp += 2; p.hp = Math.min(p.maxHp, p.hp + 2); }
+  if (id === 'swift_boots') p.speed *= 1.25;
+  if (id === 'rapid_rune') p.fireRate *= 0.7;
+}
+
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Space') triggerDash();
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+let mouse = { x: W / 2, y: H / 2, down: false };
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = (e.clientX - rect.left) * (W / rect.width);
+  mouse.y = (e.clientY - rect.top) * (H / rect.height);
+});
+canvas.addEventListener('mousedown', () => { mouse.down = true; });
+window.addEventListener('mouseup', () => { mouse.down = false; });
+
+function setupStick(zoneId, knobId) {
+  const zone = document.getElementById(zoneId);
+  const knob = document.getElementById(knobId);
+  const data = { active: false, dx: 0, dy: 0, touchId: null };
+
+  zone.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    data.active = true;
+    data.touchId = t.identifier;
+    updateTouch(t);
+  }, { passive: false });
+
+  zone.addEventListener('touchmove', e => {
+    e.preventDefault();
+    for (let t of e.changedTouches) {
+      if (t.identifier === data.touchId) updateTouch(t);
+    }
+  }, { passive: false });
+
+  const endTouch = e => {
+    for (let t of e.changedTouches) {
+      if (t.identifier === data.touchId) {
+        data.active = false;
+        data.dx = 0;
+        data.dy = 0;
+        knob.style.transform = 'translate(0px, 0px)';
+      }
+    }
+  };
+  zone.addEventListener('touchend', endTouch);
+  zone.addEventListener('touchcancel', endTouch);
+
+  function updateTouch(t) {
+    const rect = zone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let vx = t.clientX - cx;
+    let vy = t.clientY - cy;
+    const maxR = 36;
+    const dist = Math.hypot(vx, vy);
+    if (dist > maxR) {
+      vx = (vx / dist) * maxR;
+      vy = (vy / dist) * maxR;
+    }
+    knob.style.transform = `translate(${vx}px, ${vy}px)`;
+    data.dx = vx / maxR;
+    data.dy = vy / maxR;
+  }
+  return data;
+}
+
+const moveStick = setupStick('moveStick', 'moveKnob');
+const aimStick = setupStick('aimStick', 'aimKnob');
+
+function triggerDash() {
+  const p = state.player;
+  if (p.dashCd <= 0 && !state.gameOver) {
+    p.dashCd = 1.1;
+    p.invuln = 0.28;
+    p.x += p.facing * 36;
+    p.x = Math.max(44, Math.min(W - 44, p.x));
+    spawnParticles(p.x, p.y, '#9b5de5', 8);
+  }
+}
+document.getElementById('actionBtn').onclick = triggerDash;
+
+function spawnParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = 30 + Math.random() * 80;
+    state.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.35, color });
+  }
+}
+
+function shoot(angle) {
+  const p = state.player;
+  p.fireCd = p.fireRate;
+  state.shotCounter = (state.shotCounter % 4) + 1;
+  const isRiftShot = p.relics.includes('rift_blossom') && state.shotCounter === 4;
+  const hasSplit = p.relics.includes('split_orb');
+  const angles = hasSplit ? [angle - 0.14, angle + 0.14] : [angle];
+
+  angles.forEach((a, idx) => {
+    state.bullets.push({
+      x: p.x + Math.cos(a) * 12,
+      y: p.y + Math.sin(a) * 12,
+      vx: Math.cos(a) * 290,
+      vy: Math.sin(a) * 290,
+      dmg: p.dmg,
+      rift: isRiftShot && idx === 0,
+      fire: p.relics.includes('torch_crown'),
+      life: 1.1
+    });
+  });
+  updateHUD();
+}
+
+function switchRoom(nextKey, entrySide) {
+  state.currentCoord = nextKey;
+  const r = state.rooms[nextKey];
+  r.visited = true;
+  state.bullets = [];
+  state.enemyBullets = [];
+  state.rifts = [];
+  state.transition = 0.25;
+
+  if (entrySide === 'left') { state.player.x = 52; state.player.y = H / 2; }
+  if (entrySide === 'right') { state.player.x = W - 52; state.player.y = H / 2; }
+  if (entrySide === 'up') { state.player.x = W / 2; state.player.y = 52; }
+  if (entrySide === 'down') { state.player.x = W / 2; state.player.y = H - 52; }
+
+  renderMinimap();
+  updateHUD();
+}
+
+function update(dt) {
+  if (state.gameOver) return;
+  if (state.transition > 0) state.transition = Math.max(0, state.transition - dt);
+
+  const p = state.player;
+  const r = state.rooms[state.currentCoord];
+  p.anim += dt * 8;
+  if (p.fireCd > 0) p.fireCd -= dt;
+  if (p.dashCd > 0) p.dashCd -= dt;
+  if (p.invuln > 0) p.invuln -= dt;
+
+  let mx = 0, my = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+  if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+  if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+  if (moveStick.active) { mx = moveStick.dx; my = moveStick.dy; }
+
+  const mLen = Math.hypot(mx, my);
+  if (mLen > 0.05) {
+    const norm = mLen > 1 ? 1 / mLen : 1;
+    p.x += mx * norm * p.speed * dt;
+    p.y += my * norm * p.speed * dt;
+    if (Math.abs(mx) > 0.1) p.facing = mx > 0 ? 1 : -1;
+  }
+
+  const nb = getNeighbors(state.currentCoord);
+  const doorOpen = r.cleared;
+  const inHorizDoor = Math.abs(p.y - H / 2) < 26;
+  const inVertDoor = Math.abs(p.x - W / 2) < 26;
+
+  if (doorOpen && nb.left && inHorizDoor && p.x < 34) { switchRoom(nb.left, 'right'); return; }
+  if (doorOpen && nb.right && inHorizDoor && p.x > W - 34) { switchRoom(nb.right, 'left'); return; }
+  if (doorOpen && nb.up && inVertDoor && p.y < 34) { switchRoom(nb.up, 'down'); return; }
+  if (doorOpen && nb.down && inVertDoor && p.y > H - 34) { switchRoom(nb.down, 'up'); return; }
+
+  p.x = Math.max(40, Math.min(W - 40, p.x));
+  p.y = Math.max(40, Math.min(H - 40, p.y));
+
+  if (r.type === 'treasure' && !r.chestOpen && Math.hypot(p.x - W / 2, p.y - H / 2) < 28) {
+    r.chestOpen = true;
+    const locked = RELIC_CATALOG.filter(x => !p.relics.includes(x.id));
+    const reward = locked.length ? locked[Math.floor(Math.random() * locked.length)] : RELIC_CATALOG[0];
+    applyRelic(reward.id);
+    showBanner(reward.name);
+    spawnParticles(W / 2, H / 2, '#2a9d8f', 16);
+    updateHUD();
+  }
+  if (r.type === 'rest' && !r.chestOpen && Math.hypot(p.x - W / 2, p.y - H / 2) < 28) {
+    r.chestOpen = true;
+    p.hp = p.maxHp;
+    showBanner('+HP MAX');
+    spawnParticles(W / 2, H / 2, '#e63946', 16);
+    updateHUD();
+  }
+
+  if (r.trapdoor && Math.hypot(p.x - W / 2, p.y - H / 2) < 24) {
+    state.floor += 1;
+    showBanner(TEXT[lang].nextFloor);
+    generateFloor(state.floor);
+    updateHUD();
+    return;
+  }
+
+  if (aimStick.active && Math.hypot(aimStick.dx, aimStick.dy) > 0.25 && p.fireCd <= 0) {
+    shoot(Math.atan2(aimStick.dy, aimStick.dx));
+  } else if (mouse.down && p.fireCd <= 0) {
+    shoot(Math.atan2(mouse.y - p.y, mouse.x - p.x));
+  }
+
+  for (let i = state.bullets.length - 1; i >= 0; i--) {
+    const b = state.bullets[i];
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.life -= dt;
+    let hit = b.life <= 0 || b.x < 34 || b.x > W - 34 || b.y < 34 || b.y > H - 34;
+
+    for (let j = r.props.length - 1; j >= 0; j--) {
+      const pr = r.props[j];
+      if (Math.hypot(b.x - pr.x, b.y - pr.y) < 16) {
+        pr.hp -= 1;
+        hit = true;
+        if (pr.hp <= 0) {
+          spawnParticles(pr.x, pr.y, '#8d6e63', 8);
+          if (Math.random() < 0.4) state.pickups.push({ x: pr.x, y: pr.y, kind: 'coin' });
+          r.props.splice(j, 1);
+        }
+        break;
+      }
+    }
+
+    for (let j = r.enemies.length - 1; j >= 0; j--) {
+      const en = r.enemies[j];
+      const rad = en.isBoss ? 22 : 13;
+      if (Math.hypot(b.x - en.x, b.y - en.y) < rad) {
+        en.hp -= b.dmg;
+        hit = true;
+        spawnParticles(b.x, b.y, b.fire ? '#ff9f1c' : '#f4a261', 5);
+        if (en.hp <= 0) {
+          spawnParticles(en.x, en.y, en.color, 14);
+          state.pickups.push({ x: en.x, y: en.y, kind: Math.random() < 0.25 ? 'heart' : 'coin' });
+          if (en.isBoss) {
+            r.trapdoor = true;
+            showBanner(TEXT[lang].bossDefeated);
+          }
+          r.enemies.splice(j, 1);
+        }
+        break;
+      }
+    }
+
+    if (hit) {
+      if (b.rift) {
+        const hasLens = p.relics.includes('void_lens');
+        state.rifts.push({
+          x: b.x,
+          y: b.y,
+          radius: hasLens ? 76 : 48,
+          pull: hasLens ? 150 : 85,
+          life: 2.2,
+          tick: 0
+        });
+      }
+      state.bullets.splice(i, 1);
+    }
+  }
+
+  for (let i = state.rifts.length - 1; i >= 0; i--) {
+    const rf = state.rifts[i];
+    rf.life -= dt;
+    rf.tick += dt;
+    r.enemies.forEach(en => {
+      const dx = rf.x - en.x;
+      const dy = rf.y - en.y;
+      const d = Math.hypot(dx, dy);
+      if (d < rf.radius && d > 2) {
+        en.x += (dx / d) * rf.pull * dt;
+        en.y += (dy / d) * rf.pull * dt;
+        if (rf.tick >= 0.35) en.hp -= 2;
+      }
+    });
+    if (rf.tick >= 0.35) rf.tick = 0;
+    for (let j = r.enemies.length - 1; j >= 0; j--) {
+      if (r.enemies[j].hp <= 0) {
+        const dead = r.enemies[j];
+        if (dead.isBoss) { r.trapdoor = true; showBanner(TEXT[lang].bossDefeated); }
+        r.enemies.splice(j, 1);
+      }
+    }
+    if (rf.life <= 0) state.rifts.splice(i, 1);
+  }
+
+  r.enemies.forEach(en => {
+    const dx = p.x - en.x;
+    const dy = p.y - en.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const spd = en.isBoss ? 52 : en.speed;
+    en.x += (dx / d) * spd * dt;
+    en.y += (dy / d) * spd * dt;
+
+    if (en.isBoss && en.hp < en.maxHp * 0.5 && en.phase === 1) {
+      en.phase = 2;
+      spawnParticles(en.x, en.y, '#ff0054', 20);
+    }
+
+    en.cd -= dt;
+    if ((en.ranged || en.isBoss) && en.cd <= 0) {
+      en.cd = en.isBoss ? (en.phase === 2 ? 0.85 : 1.3) : 2.1;
+      const baseA = Math.atan2(dy, dx);
+      const spread = en.isBoss ? [-0.35, 0, 0.35] : [0];
+      spread.forEach(off => {
+        state.enemyBullets.push({
+          x: en.x,
+          y: en.y,
+          vx: Math.cos(baseA + off) * 165,
+          vy: Math.sin(baseA + off) * 165,
+          life: 2.5
+        });
+      });
+    }
+
+    const hitDist = en.isBoss ? 24 : 16;
+    if (d < hitDist && p.invuln <= 0) {
+      damagePlayer(1);
+    }
+  });
+
+  if (!r.cleared && r.enemies.length === 0) {
+    r.cleared = true;
+    showBanner(TEXT[lang].cleared);
+    updateHUD();
+  }
+
+  for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
+    const eb = state.enemyBullets[i];
+    eb.x += eb.vx * dt;
+    eb.y += eb.vy * dt;
+    eb.life -= dt;
+    if (Math.hypot(eb.x - p.x, eb.y - p.y) < 12 && p.invuln <= 0) {
+      damagePlayer(1);
+      state.enemyBullets.splice(i, 1);
+      continue;
+    }
+    if (eb.life <= 0 || eb.x < 34 || eb.x > W - 34 || eb.y < 34 || eb.y > H - 34) {
+      state.enemyBullets.splice(i, 1);
+    }
+  }
+
+  for (let i = state.pickups.length - 1; i >= 0; i--) {
+    const pk = state.pickups[i];
+    if (Math.hypot(pk.x - p.x, pk.y - p.y) < 20) {
+      if (pk.kind === 'coin') state.coins += 2;
+      if (pk.kind === 'heart') p.hp = Math.min(p.maxHp, p.hp + 2);
+      state.pickups.splice(i, 1);
+      updateHUD();
+    }
+  }
+
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const pt = state.particles[i];
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.life -= dt;
+    if (pt.life <= 0) state.particles.splice(i, 1);
+  }
+}
+
+function damagePlayer(amt) {
+  const p = state.player;
+  p.hp = Math.max(0, p.hp - amt);
+  p.invuln = 0.9;
+  spawnParticles(p.x, p.y, '#e63946', 10);
+  updateHUD();
+  if (p.hp <= 0) {
+    state.gameOver = true;
+    showBanner(TEXT[lang].gameOver);
+  }
+}
+
+function drawPixelRect(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+function draw() {
+  const r = state.rooms[state.currentCoord];
+  const b = BIOMES[r.biomeIdx];
+
+  const tile = 32;
+  for (let y = 0; y < H; y += tile) {
+    for (let x = 0; x < W; x += tile) {
+      const alt = ((x / tile) + (y / tile)) % 2 === 0;
+      drawPixelRect(x, y, tile, tile, alt ? b.floor : b.floorAlt);
+      drawPixelRect(x, y, tile, 1, 'rgba(0,0,0,0.25)');
+    }
+  }
+
+  r.decor.forEach(d => {
+    drawPixelRect(d.x, d.y, 4, 4, b.accent);
+    if (d.kind === 1) drawPixelRect(d.x + 4, d.y + 2, 3, 3, b.wallTop);
+  });
+
+  drawPixelRect(0, 0, W, 32, b.wall);
+  drawPixelRect(0, H - 32, W, 32, b.wall);
+  drawPixelRect(0, 0, 32, H, b.wall);
+  drawPixelRect(W - 32, 0, 32, H, b.wall);
+  drawPixelRect(30, 30, W - 60, 4, b.wallTop);
+  drawPixelRect(30, H - 34, W - 60, 4, b.wallTop);
+
+  const nb = getNeighbors(state.currentCoord);
+  const doorColor = r.cleared ? '#2a9d8f' : '#e63946';
+  if (nb.up)    { drawPixelRect(W/2 - 22, 4, 44, 28, '#0b0a0f'); drawPixelRect(W/2 - 18, 8, 36, 6, doorColor); }
+  if (nb.down)  { drawPixelRect(W/2 - 22, H - 32, 44, 28, '#0b0a0f'); drawPixelRect(W/2 - 18, H - 14, 36, 6, doorColor); }
+  if (nb.left)  { drawPixelRect(4, H/2 - 22, 28, 44, '#0b0a0f'); drawPixelRect(8, H/2 - 18, 6, 36, doorColor); }
+  if (nb.right) { drawPixelRect(W - 32, H/2 - 22, 28, 44, '#0b0a0f'); drawPixelRect(W - 14, H/2 - 18, 6, 36, doorColor); }
+
+  const flicker = Math.sin(Date.now() * 0.015) * 3;
+  [[44, 44], [W - 44, 44], [44, H - 44], [W - 44, H - 44]].forEach(([tx, ty]) => {
+    ctx.fillStyle = 'rgba(255, 160, 40, 0.12)';
+    ctx.beginPath();
+    ctx.arc(tx, ty, 28 + flicker, 0, Math.PI * 2);
+    ctx.fill();
+    drawPixelRect(tx - 3, ty - 5, 6, 10, b.torch);
+  });
+
+  if (r.trapdoor) {
+    drawPixelRect(W/2 - 18, H/2 - 18, 36, 36, '#050408');
+    drawPixelRect(W/2 - 14, H/2 - 14, 28, 28, '#f4a261');
+    drawPixelRect(W/2 - 10, H/2 - 10, 20, 20, '#09070d');
+  }
+
+  if (r.type === 'treasure' || r.type === 'rest') {
+    const col = r.type === 'treasure' ? (r.chestOpen ? '#5c4d3c' : '#e9c46a') : '#e63946';
+    drawPixelRect(W/2 - 14, H/2 - 10, 28, 20, '#000');
+    drawPixelRect(W/2 - 12, H/2 - 8, 24, 16, col);
+  }
+
+  r.props.forEach(pr => {
+    drawPixelRect(pr.x - 10, pr.y - 10, 20, 20, '#111');
+    drawPixelRect(pr.x - 8, pr.y - 8, 16, 16, '#6f4e37');
+    drawPixelRect(pr.x - 6, pr.y - 2, 12, 3, '#3e2723');
+  });
+
+  state.pickups.forEach(pk => {
+    drawPixelRect(pk.x - 4, pk.y - 4, 8, 8, pk.kind === 'coin' ? '#ffd166' : '#ef476f');
+  });
+
+  state.rifts.forEach(rf => {
+    ctx.strokeStyle = '#9b5de5';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(rf.x, rf.y, rf.radius * (0.85 + 0.15 * Math.sin(Date.now() * 0.02)), 0, Math.PI * 2);
+    ctx.stroke();
+    drawPixelRect(rf.x - 6, rf.y - 6, 12, 12, '#f15bb5');
+  });
+
+  r.enemies.forEach(en => {
+    const sz = en.isBoss ? 36 : 20;
+    const bob = Math.sin(Date.now() * 0.01 + en.id) * 2;
+    drawPixelRect(en.x - sz/2 - 2, en.y - sz/2 - 2 + bob, sz + 4, sz + 4, '#050408');
+    drawPixelRect(en.x - sz/2, en.y - sz/2 + bob, sz, sz, en.color);
+    drawPixelRect(en.x - 6, en.y - 4 + bob, 4, 4, '#fff');
+    drawPixelRect(en.x + 2, en.y - 4 + bob, 4, 4, '#fff');
+    if (en.isBoss) {
+      drawPixelRect(en.x - 24, en.y - 28, 48, 5, '#000');
+      drawPixelRect(en.x - 23, en.y - 27, 46 * Math.max(0, en.hp / en.maxHp), 3, '#e63946');
+    }
+  });
+
+  const p = state.player;
+  if (!(p.invuln > 0 && Math.floor(p.invuln * 20) % 2 === 0)) {
+    const walkBob = Math.sin(p.anim) * 2;
+    drawPixelRect(p.x - 10, p.y - 12 + walkBob, 20, 22, '#050408');
+    drawPixelRect(p.x - 8, p.y - 10 + walkBob, 16, 18, '#3d348b');
+    drawPixelRect(p.x - 6, p.y - 8 + walkBob, 12, 8, '#f4a261');
+    drawPixelRect(p.x + (p.facing > 0 ? 1 : -4), p.y - 6 + walkBob, 3, 3, '#fff');
+  }
+
+  state.bullets.forEach(bl => {
+    const col = bl.rift ? '#f15bb5' : (bl.fire ? '#ff9f1c' : '#00f5d4');
+    drawPixelRect(bl.x - 4, bl.y - 4, 8, 8, '#000');
+    drawPixelRect(bl.x - 3, bl.y - 3, 6, 6, col);
+  });
+  state.enemyBullets.forEach(eb => {
+    drawPixelRect(eb.x - 4, eb.y - 4, 8, 8, '#000');
+    drawPixelRect(eb.x - 3, eb.y - 3, 6, 6, '#e63946');
+  });
+
+  state.particles.forEach(pt => {
+    drawPixelRect(pt.x - 2, pt.y - 2, 4, 4, pt.color);
+  });
+
+  if (state.transition > 0) {
+    ctx.fillStyle = `rgba(5, 4, 10, ${state.transition * 3})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+document.getElementById('btnLang').onclick = () => {
+  lang = lang === 'ru' ? 'en' : 'ru';
+  updateHUD();
+};
+document.getElementById('btnRestart').onclick = initGame;
+document.getElementById('closeModal').onclick = () => {
+  document.getElementById('modal').style.display = 'none';
+};
+
+document.getElementById('btnArchive').onclick = () => {
+  const modal = document.getElementById('modal');
+  const content = document.getElementById('modalContent');
+  document.getElementById('modalTitle').textContent = TEXT[lang].archive + ` (${RELIC_CATALOG.length})`;
+  content.innerHTML = '';
+  RELIC_CATALOG.forEach(item => {
+    const owned = state.player.relics.includes(item.id);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.borderColor = owned ? '#f4a261' : '#3c3347';
+    card.innerHTML = `<div class="card-title" style="color:${item.color}">${item.name} ${owned ? '[OWNED]' : ''}</div><div>${lang === 'ru' ? item.descRu : item.descEn}</div>`;
+    content.appendChild(card);
+  });
+  modal.style.display = 'flex';
+};
+
+document.getElementById('btnBestiary').onclick = () => {
+  const modal = document.getElementById('modal');
+  const content = document.getElementById('modalContent');
+  document.getElementById('modalTitle').textContent = TEXT[lang].bestiary + ' (57 MONSTERS / 20 BOSSES)';
+  content.innerHTML = '';
+  BOSS_TYPES.forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class="card-title" style="color:${b.color}">[BOSS] ${b.name}</div><div>HP: ${b.hp}</div>`;
+    content.appendChild(card);
+  });
+  MONSTER_TYPES.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class="card-title" style="color:${m.color}">${m.name}</div><div>HP: ${m.hp} | ${m.ranged ? 'Ranged' : 'Melee'}</div>`;
+    content.appendChild(card);
+  });
+  modal.style.display = 'flex';
+};
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+initGame();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
