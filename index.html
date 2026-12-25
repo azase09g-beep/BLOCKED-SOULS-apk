@@ -857,32 +857,82 @@ function useActiveItem(){
   }else{let total=0;for(let i=r.enemies.length-1;i>=0;i--){const before=r.enemies[i].hp;damageEnemyDirect(r.enemies[i],8+power*5,r);total+=Math.min(before,8+power*5);}p.hp=Math.min(p.maxHp,p.hp+Math.max(1,Math.floor(total/35)));spawnParticles(p.x,p.y,'#f07d9b',18);}
   playSfx('pickup');refreshActiveButton();updateHUD();
 }
-function openInventory(){
-  gamePaused=true;stopMusic();modalReturnToMenu=false;settingsReturnToMenu=false;
-  const modal=document.getElementById('modal'),content=document.getElementById('modalContent');
+function openInventory(initialTab='inventory'){
+  gamePaused=true;stopMusic();
+  modalReturnToMenu=!gameStarted;settingsReturnToMenu=false;
   document.getElementById('mainMenu').style.display='none';
-  document.getElementById('modalTitle').textContent=lang==='ru'?'ИНВЕНТАРЬ И КРАФТ':'INVENTORY & CRAFT';
-  content.innerHTML='';content.style.display='grid';content.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))';
-  const summary=document.createElement('div');summary.className='card';summary.style.gridColumn='1/-1';summary.style.display='block';
-  const head=document.createElement('div');head.className='card-title';head.textContent=lang==='ru'?'РЕСУРСЫ • МАТЕРИАЛЫ ДЛЯ КРАФТА':'RESOURCES • CRAFTING MATERIALS';summary.appendChild(head);
-  const resourceRow=document.createElement('div');resourceRow.style.display='flex';resourceRow.style.flexWrap='wrap';resourceRow.style.gap='8px';
-  CRAFT_MATERIALS.forEach(mat=>{const item=document.createElement('div');item.style.display='flex';item.style.alignItems='center';item.style.gap='4px';const icon=document.createElement('img');icon.className='sprite-icon';icon.src=MATERIAL_SPRITES[mat.id].toDataURL();const label=document.createElement('span');label.textContent=(lang==='ru'?mat.nameRu:mat.nameEn)+': '+state.inventory.materials[mat.id];item.appendChild(icon);item.appendChild(label);resourceRow.appendChild(item);});
-  summary.appendChild(resourceRow);
-  const slots=document.createElement('div');slots.className='setting-note';const equipped=ACTIVE_ITEM_CATALOG.find(x=>x.id===state.inventory.equippedItem);
-  slots.textContent=(lang==='ru'?'АКТИВНЫХ СЛОТОВ: ':'ACTIVE SLOTS: ')+state.inventory.activeItems.length+'/3'+(equipped?' • '+(lang==='ru'?'ЭКИПИРОВАНО: ':'EQUIPPED: ')+itemName(equipped):'');summary.appendChild(slots);content.appendChild(summary);
-  ACTIVE_ITEM_CATALOG.forEach(item=>{
-    const owned=state.inventory.activeItems.includes(item.id),equippedNow=state.inventory.equippedItem===item.id;
-    const card=document.createElement('div');card.className='card';card.style.borderColor=equippedNow?'#62c5e8':owned?'#9b5de5':'#4a3f55';
-    const visual=document.createElement('div');visual.className='card-visual';const icon=document.createElement('img');icon.className='sprite-icon';icon.src=activeItemSprite(item).toDataURL();visual.appendChild(icon);
-    const copy=document.createElement('div');copy.className='card-copy';const title=document.createElement('div');title.className='card-title';title.style.color=item.color;title.textContent=itemName(item)+' • T'+(item.tier+1);
-    const desc=document.createElement('div');desc.textContent=lang==='ru'?item.descRu:item.descEn;
-    const recipe=document.createElement('div');recipe.className='setting-note';recipe.textContent=(lang==='ru'?'РЕЦЕПТ: ':'RECIPE: ')+Object.entries(item.recipe).map(([id,n])=>materialName(id)+' ×'+n).join(' + ');
-    const action=document.createElement('button');
-    if(owned){action.textContent=equippedNow?(lang==='ru'?'ЭКИПИРОВАНО':'EQUIPPED'):(lang==='ru'?'ЭКИПИРОВАТЬ':'EQUIP');action.disabled=equippedNow;action.onclick=()=>{equipActiveItem(item.id);openInventory();};}
-    else{action.textContent=lang==='ru'?'СОЗДАТЬ':'CRAFT';action.disabled=!canCraftActiveItem(item)||state.inventory.activeItems.length>=3;action.onclick=()=>{if(craftActiveItem(item.id))openInventory();};}
-    copy.appendChild(title);copy.appendChild(desc);copy.appendChild(recipe);copy.appendChild(action);card.appendChild(visual);card.appendChild(copy);content.appendChild(card);
-  });
-  modal.style.display='flex';
+  const modal=document.getElementById('modal'),content=document.getElementById('modalContent');
+  let tab=initialTab==='craft'?'craft':'inventory';
+  function renderInventoryPanel(){
+    document.getElementById('modalTitle').textContent=tab==='craft'?(lang==='ru'?'МАСТЕРСКАЯ КРАФТА':'CRAFTING WORKSHOP'):(lang==='ru'?'ИНВЕНТАРЬ':'INVENTORY');
+    content.innerHTML='';content.style.display='block';content.style.gridTemplateColumns='none';content.style.overflow='visible';
+    const tabs=document.createElement('div');tabs.className='inventory-tabs';
+    [['inventory',lang==='ru'?'▣ ИНВЕНТАРЬ':'▣ INVENTORY'],['craft',lang==='ru'?'⚒ КРАФТ':'⚒ CRAFT']].forEach(([id,label])=>{
+      const button=document.createElement('button');button.className='inventory-tab'+(tab===id?' active':'');button.textContent=label;
+      button.onclick=()=>{tab=id;renderInventoryPanel();};tabs.appendChild(button);
+    });
+    content.appendChild(tabs);
+    const summary=document.createElement('div');summary.className='card inventory-summary';summary.style.display='block';summary.style.marginBottom='12px';
+    const heading=document.createElement('div');heading.className='card-title';heading.textContent=lang==='ru'?'МАТЕРИАЛЫ И РЕСУРСЫ':'MATERIALS & RESOURCES';summary.appendChild(heading);
+    const resourceRow=document.createElement('div');resourceRow.className='resource-grid';
+    CRAFT_MATERIALS.forEach(mat=>{
+      const item=document.createElement('div');item.className='resource-chip';
+      const icon=document.createElement('img');icon.className='sprite-icon';icon.src=MATERIAL_SPRITES[mat.id].toDataURL();
+      const label=document.createElement('span');label.textContent=(lang==='ru'?mat.nameRu:mat.nameEn)+' ×'+state.inventory.materials[mat.id];
+      item.appendChild(icon);item.appendChild(label);resourceRow.appendChild(item);
+    });
+    summary.appendChild(resourceRow);
+    const slots=document.createElement('div');slots.className='inventory-slots';
+    const equipped=ACTIVE_ITEM_CATALOG.find(x=>x.id===state.inventory.equippedItem);
+    slots.textContent=(lang==='ru'?'СЛОТЫ АКТИВНЫХ ПРЕДМЕТОВ: ':'ACTIVE ITEM SLOTS: ')+state.inventory.activeItems.length+'/3'+(equipped?' • '+(lang==='ru'?'ВЫБРАН: ':'EQUIPPED: ')+itemName(equipped):'');
+    summary.appendChild(slots);content.appendChild(summary);
+    if(tab==='inventory'){
+      const section=document.createElement('div');section.className='inventory-section-title';section.textContent=lang==='ru'?'АКТИВНЫЕ ПРЕДМЕТЫ':'ACTIVE ITEMS';content.appendChild(section);
+      const ownedItems=state.inventory.activeItems.map(id=>ACTIVE_ITEM_CATALOG.find(x=>x.id===id)).filter(Boolean);
+      const ownedGrid=document.createElement('div');ownedGrid.className='inventory-card-grid';
+      if(!ownedItems.length){const empty=document.createElement('div');empty.className='inventory-empty';empty.textContent=lang==='ru'?'Пока нет созданных активных предметов. Перейди во вкладку «Крафт», чтобы создать первый.':'No crafted active items yet. Open the Craft tab to make your first item.';ownedGrid.appendChild(empty);}
+      ownedItems.forEach(item=>{
+        const equippedNow=state.inventory.equippedItem===item.id;
+        const card=document.createElement('div');card.className='card inventory-item-card';card.style.borderColor=equippedNow?'#d5a45f':'#76518f';
+        const visual=document.createElement('div');visual.className='card-visual';const icon=document.createElement('img');icon.className='sprite-icon';icon.src=activeItemSprite(item).toDataURL();visual.appendChild(icon);
+        const copy=document.createElement('div');copy.className='card-copy';const title=document.createElement('div');title.className='card-title';title.style.color=item.color;title.textContent=itemName(item)+' • T'+(item.tier+1);
+        const desc=document.createElement('div');desc.className='inventory-description';desc.textContent=lang==='ru'?item.descRu:item.descEn;
+        const action=document.createElement('button');action.className='pixel-action';action.textContent=equippedNow?(lang==='ru'?'ЭКИПИРОВАНО':'EQUIPPED'):(lang==='ru'?'ЭКИПИРОВАТЬ':'EQUIP');action.disabled=equippedNow;
+        action.onclick=()=>{equipActiveItem(item.id);renderInventoryPanel();};
+        copy.appendChild(title);copy.appendChild(desc);copy.appendChild(action);card.appendChild(visual);card.appendChild(copy);ownedGrid.appendChild(card);
+      });
+      content.appendChild(ownedGrid);
+      const relicTitle=document.createElement('div');relicTitle.className='inventory-section-title';relicTitle.textContent=lang==='ru'?'ПАССИВНЫЕ РЕЛИКВИИ':'PASSIVE RELICS';content.appendChild(relicTitle);
+      const relicGrid=document.createElement('div');relicGrid.className='relic-grid';
+      state.player.relics.forEach(id=>{
+        const item=RELIC_CATALOG.find(x=>x.id===id);if(!item)return;
+        const chip=document.createElement('div');chip.className='relic-chip';const icon=document.createElement('img');icon.src=relicSprite(item).toDataURL();icon.className='sprite-icon';
+        const label=document.createElement('span');label.textContent=lang==='ru'?(item.nameRu||item.name):(item.nameEn||item.name);
+        chip.appendChild(icon);chip.appendChild(label);relicGrid.appendChild(chip);
+      });
+      if(!state.player.relics.length){const empty=document.createElement('div');empty.className='inventory-empty';empty.textContent=lang==='ru'?'Реликвии ещё не найдены.':'No passive relics found yet.';relicGrid.appendChild(empty);}
+      content.appendChild(relicGrid);
+    }else{
+      const note=document.createElement('div');note.className='inventory-workshop-note';note.textContent=lang==='ru'?'64 рецепта • 4 уровня редкости • максимум 3 активных предмета':'64 recipes • 4 rarity tiers • up to 3 active items';content.appendChild(note);
+      const craftGrid=document.createElement('div');craftGrid.className='inventory-card-grid';
+      ACTIVE_ITEM_CATALOG.forEach(item=>{
+        const owned=state.inventory.activeItems.includes(item.id),equippedNow=state.inventory.equippedItem===item.id;
+        const canCraft=canCraftActiveItem(item)&&state.inventory.activeItems.length<3;
+        const card=document.createElement('div');card.className='card inventory-item-card';card.style.borderColor=equippedNow?'#d5a45f':owned?'#76518f':'#41334e';
+        const visual=document.createElement('div');visual.className='card-visual';const icon=document.createElement('img');icon.className='sprite-icon';icon.src=activeItemSprite(item).toDataURL();visual.appendChild(icon);
+        const copy=document.createElement('div');copy.className='card-copy';const title=document.createElement('div');title.className='card-title';title.style.color=item.color;title.textContent=itemName(item)+' • T'+(item.tier+1);
+        const desc=document.createElement('div');desc.className='inventory-description';desc.textContent=lang==='ru'?item.descRu:item.descEn;
+        const recipe=document.createElement('div');recipe.className='inventory-recipe';recipe.textContent=(lang==='ru'?'РЕЦЕПТ: ':'RECIPE: ')+Object.entries(item.recipe).map(([id,n])=>materialName(id)+' ×'+n).join(' + ');
+        const action=document.createElement('button');action.className='pixel-action';
+        if(owned){action.textContent=equippedNow?(lang==='ru'?'ЭКИПИРОВАНО':'EQUIPPED'):(lang==='ru'?'УЖЕ СОЗДАН':'ALREADY CRAFTED');action.disabled=true;}
+        else{action.textContent=lang==='ru'?'СОЗДАТЬ':'CRAFT';action.disabled=!canCraft;action.onclick=()=>{if(craftActiveItem(item.id)){playSfx('pickup');renderInventoryPanel();}else{showBanner(lang==='ru'?'НЕ ХВАТАЕТ МАТЕРИАЛОВ':'NOT ENOUGH MATERIALS');}};}
+        copy.appendChild(title);copy.appendChild(desc);copy.appendChild(recipe);copy.appendChild(action);card.appendChild(visual);card.appendChild(copy);craftGrid.appendChild(card);
+      });
+      content.appendChild(craftGrid);
+    }
+    modal.style.display='flex';
+  }
+  renderInventoryPanel();
 }
 
 const MONSTER_TYPES = [];
