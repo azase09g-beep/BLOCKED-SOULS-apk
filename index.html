@@ -756,10 +756,15 @@ function useActiveItem(){
   else if(item.effect===6){
     let target=null,best=Infinity;r.enemies.forEach(en=>{const d=Math.hypot(en.x-p.x,en.y-p.y);if(d<best){best=d;target=en;}});
     if(target)damageEnemyDirect(target,25+power*8,r);else spawnParticles(p.x,p.y,item.color,10);
-  }else{
-    for(let i=r.enemies.length-1;i>=0;i--)damageEnemyDirect(r.enemies[i],10+power*5,r);
-    state.enemyBullets.length=0;spawnParticles(p.x,p.y,'#f0a6ff',24);
-  }
+  }else if(item.effect===7){for(let i=r.enemies.length-1;i>=0;i--)damageEnemyDirect(r.enemies[i],10+power*5,r);state.enemyBullets.length=0;spawnParticles(p.x,p.y,'#f0a6ff',24);
+  }else if(item.effect===8){const targets=[...r.enemies].sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,Math.min(2+power,r.enemies.length));targets.forEach((en,j)=>{damageEnemyDirect(en,12+power*6,r);spawnParticles(en.x,en.y,j%2?'#d6a8ff':'#f6d365',8);});
+  }else if(item.effect===9){state.pickups.forEach(pk=>{if(Math.hypot(pk.x-p.x,pk.y-p.y)<260)pk.magnetized=true;});spawnParticles(p.x,p.y,'#65d6ce',16);
+  }else if(item.effect===10){p.hasteTimer=Math.max(p.hasteTimer||0,5+power*1.5);spawnParticles(p.x,p.y,'#e6a4ff',16);
+  }else if(item.effect===11){r.enemies.forEach(en=>{const dx=en.x-p.x,dy=en.y-p.y,d=Math.hypot(dx,dy)||1;en.x=Math.max(r.bounds.left+38,Math.min(r.bounds.right-38,en.x+dx/d*(55+power*12)));en.y=Math.max(r.bounds.top+38,Math.min(r.bounds.bottom-38,en.y+dy/d*(55+power*12)));damageEnemyDirect(en,5+power*3,r);});spawnParticles(p.x,p.y,'#d68b52',18);
+  }else if(item.effect===12){p.decoyTimer=Math.max(p.decoyTimer||0,3.5+power);p.decoyX=p.x-p.lastDx*90;p.decoyY=p.y-p.lastDy*90;spawnParticles(p.decoyX,p.decoyY,'#9aa6ff',16);
+  }else if(item.effect===13){const spend=Math.min(state.coins,5+power*2);state.coins-=spend;for(let j=0;j<Math.floor(spend/3);j++){const mat=CRAFT_MATERIALS[(j+item.tier)%CRAFT_MATERIALS.length];state.inventory.materials[mat.id]++;}spawnParticles(p.x,p.y,'#b7d67a',14);
+  }else if(item.effect===14){for(let j=0;j<3;j++)state.rifts.push({x:p.x+Math.cos(j*Math.PI*2/3)*52,y:p.y+Math.sin(j*Math.PI*2/3)*52,radius:54+power*5,pull:95+power*10,life:2.5+power*.4,tick:0});spawnParticles(p.x,p.y,'#c4a1ff',20);
+  }else{let total=0;for(let i=r.enemies.length-1;i>=0;i--){const before=r.enemies[i].hp;damageEnemyDirect(r.enemies[i],8+power*5,r);total+=Math.min(before,8+power*5);}p.hp=Math.min(p.maxHp,p.hp+Math.max(1,Math.floor(total/35)));spawnParticles(p.x,p.y,'#f07d9b',18);}
   playSfx('pickup');refreshActiveButton();updateHUD();
 }
 function openInventory(){
@@ -852,7 +857,11 @@ function initGame() {
       lastDy: 0,
       relics: ['rift_blossom'],
       guardTimer: 0,
-      activeCooldown: 0
+      activeCooldown: 0,
+      hasteTimer: 0,
+      decoyTimer: 0,
+      decoyX: W/2,
+      decoyY: H/2
     },
     rooms: {},
     inventory:{materials:{wood:2,stone:2,iron:0,crystal:0,bone:0,spore:0,ember:0,void:0},activeItems:[],equippedItem:null},
@@ -1229,6 +1238,8 @@ function update(dt) {
   if (p.hurtFlash > 0) p.hurtFlash = Math.max(0, p.hurtFlash - dt);
   if (p.activeCooldown > 0) p.activeCooldown = Math.max(0,p.activeCooldown-dt);
   if (p.guardTimer > 0) p.guardTimer = Math.max(0,p.guardTimer-dt);
+  if (p.hasteTimer > 0) p.hasteTimer = Math.max(0,p.hasteTimer-dt);
+  if (p.decoyTimer > 0) p.decoyTimer = Math.max(0,p.decoyTimer-dt);
   refreshActiveButton();
 
   let mx = 0, my = 0;
@@ -1242,8 +1253,9 @@ function update(dt) {
   p.moving = mLen > 0.05;
   if (mLen > 0.05) {
     const norm = mLen > 1 ? 1 / mLen : 1;
-    p.x += mx * norm * p.speed * dt;
-    p.y += my * norm * p.speed * dt;
+    const moveSpeed=p.speed*((p.hasteTimer||0)>0?1.55:1);
+    p.x += mx * norm * moveSpeed * dt;
+    p.y += my * norm * moveSpeed * dt;
     p.lastDx = mx * norm;
     p.lastDy = my * norm;
     if (Math.abs(mx) > 0.1) p.facing = mx > 0 ? 1 : -1;
@@ -1385,8 +1397,10 @@ function update(dt) {
 
   r.enemies.forEach(en => {
     if (en.hurtFlash > 0) en.hurtFlash = Math.max(0, en.hurtFlash - dt);
-    const dx = p.x - en.x;
-    const dy = p.y - en.y;
+    const targetX=(p.decoyTimer||0)>0?p.decoyX:p.x;
+    const targetY=(p.decoyTimer||0)>0?p.decoyY:p.y;
+    const dx = targetX - en.x;
+    const dy = targetY - en.y;
     const d = Math.hypot(dx, dy) || 1;
     if(en.frozen>0)en.frozen=Math.max(0,en.frozen-dt);
     const spd=(en.isBoss?(en.phase===2?68:48):en.speed)*(en.frozen>0?.14:1);
@@ -1445,6 +1459,7 @@ function update(dt) {
 
   for (let i = state.pickups.length - 1; i >= 0; i--) {
     const pk = state.pickups[i];
+    if(pk.magnetized){const dx=p.x-pk.x,dy=p.y-pk.y,d=Math.hypot(dx,dy)||1;pk.x+=dx/d*230*dt;pk.y+=dy/d*230*dt;}
     if (Math.hypot(pk.x - p.x, pk.y - p.y) < 20) {
       playSfx('pickup');
       if (pk.kind === 'coin') state.coins += 2;
