@@ -402,7 +402,7 @@ const TEXT = {
     gameOver: 'ВЫ ПОГИБЛИ — НАЖМИТЕ ЗАНОВО',
     bought: 'КУПЛЕНО: ',
     noCoins: 'НЕ ХВАТАЕТ МОНЕТ',
-    biomeNames: ['ПЕЩЕРЫ','ГРИБНИЦА','ПРЕИСПОДНЯЯ','СКЛЕП','БЕЗДНА','ЛЕДЯНАЯ КУЗНЯ','ЗАТОПЛЕННЫЕ РУИНЫ','ЧАСОВОЙ МЕХАНИЗМ','ПЕПЕЛЬНЫЙ САД','РАЗЛОМ СНОВ'],
+    biomeNames: ['ПЕЩЕРЫ','ГРИБНИЦА','ПРЕИСПОДНЯЯ','СКЛЕП','БЕЗДНА','ЛЕДЯНАЯ КУЗНЯ','ЗАТОПЛЕННЫЕ РУИНЫ','ЧАСОВОЙ МЕХАНИЗМ','ПЕПЕЛЬНЫЙ САД','РАЗЛОМ СНОВ','КРИСТАЛЬНЫЕ ШАХТЫ','ЗАРОСШИЙ ХРАМ','ЗАБЫТАЯ БИБЛИОТЕКА','ОБСИДИАНОВАЯ КРЕПОСТЬ','КРОВАВАЯ ЛУНА'],
     play:'ИГРАТЬ', settings:'НАСТРОЙКИ', controls:'УПРАВЛЕНИЕ', back:'НАЗАД', menu:'МЕНЮ',
     soundVolume:'ГРОМКОСТЬ ЭФФЕКТОВ', musicVolume:'ГРОМКОСТЬ МУЗЫКИ', stickSize:'РАЗМЕР СТИКОВ',
     sensitivity:'ЧУВСТВИТЕЛЬНОСТЬ', opacity:'ПРОЗРАЧНОСТЬ КНОПОК', vibration:'ВИБРАЦИЯ',
@@ -423,7 +423,7 @@ const TEXT = {
     gameOver: 'YOU DIED — PRESS RESTART',
     bought: 'BOUGHT: ',
     noCoins: 'NOT ENOUGH COINS',
-    biomeNames: ['CAVERN','FUNGAL','NETHER','CRYPT','ABYSS','FROST FORGE','DROWNED RUINS','CLOCKWORK','ASHEN GARDEN','DREAM RIFT'],
+    biomeNames: ['CAVERN','FUNGAL','NETHER','CRYPT','ABYSS','FROST FORGE','DROWNED RUINS','CLOCKWORK','ASHEN GARDEN','DREAM RIFT','CRYSTAL MINES','OVERGROWN TEMPLE','FORGOTTEN LIBRARY','OBSIDIAN FORTRESS','BLOOD MOON'],
     play:'PLAY', settings:'SETTINGS', controls:'CONTROLS', back:'BACK', menu:'MENU',
     soundVolume:'SOUND EFFECT VOLUME', musicVolume:'MUSIC VOLUME', stickSize:'VIRTUAL STICK SIZE',
     sensitivity:'CONTROL SENSITIVITY', opacity:'BUTTON OPACITY', vibration:'VIBRATION',
@@ -441,7 +441,12 @@ const BIOMES = [
   { id: 'drowned', floor: '#142d32', floorAlt: '#0d2028', wall: '#28515a', wallTop: '#43818a', accent: '#4ed5c1', torch: '#2ab7a9' },
   { id: 'clockwork', floor: '#29251d', floorAlt: '#1c1914', wall: '#66543a', wallTop: '#9b8052', accent: '#e4bd61', torch: '#f0a43b' },
   { id: 'ashen', floor: '#282326', floorAlt: '#1b171b', wall: '#55434a', wallTop: '#80616b', accent: '#d27a68', torch: '#e76f51' },
-  { id: 'dream', floor: '#17152d', floorAlt: '#100e22', wall: '#3c326c', wallTop: '#6655a0', accent: '#c1a3ff', torch: '#f0a6ff' }
+  { id: 'dream', floor: '#17152d', floorAlt: '#100e22', wall: '#3c326c', wallTop: '#6655a0', accent: '#c1a3ff', torch: '#f0a6ff' },
+  { id: 'crystal', floor: '#172630', floorAlt: '#101a25', wall: '#34566a', wallTop: '#6596a8', accent: '#72e3e8', torch: '#b5fbff' },
+  { id: 'temple', floor: '#1b2920', floorAlt: '#111d17', wall: '#3d6046', wallTop: '#78945a', accent: '#a7d46b', torch: '#e4d27a' },
+  { id: 'library', floor: '#2a2020', floorAlt: '#1d1719', wall: '#62434a', wallTop: '#967078', accent: '#e5b875', torch: '#f6d49b' },
+  { id: 'obsidian', floor: '#191b25', floorAlt: '#10121b', wall: '#3b3d50', wallTop: '#777a91', accent: '#9ea8c9', torch: '#d5e0ff' },
+  { id: 'bloodmoon', floor: '#28151f', floorAlt: '#1b0d17', wall: '#5a283c', wallTop: '#8e4058', accent: '#e45b79', torch: '#ff9a91' }
 ];
 
 // Procedural 8-bit texture atlas. Every sprite is authored on a tiny canvas
@@ -493,6 +498,7 @@ function makeFloorTile(b,biome,variant) {
     else if(biome===7){g.fillStyle="#4b3a27";g.fillRect(4,4,24,24);g.fillStyle="#b18b4d";g.fillRect(6,6,20,20);g.fillStyle="#2a211b";g.fillRect(14,6,3,20);g.fillRect(6,14,20,3);g.fillStyle=b.accent;g.fillRect(12,12,7,7);}
     else if(biome===8){g.fillStyle="#38252b";g.fillRect(4,4,24,24);g.fillStyle="#72505a";g.fillRect(6,6,20,20);g.fillStyle=b.torch;g.fillRect(8,8,4,4);g.fillRect(20,8,4,4);g.fillRect(8,20,4,4);g.fillRect(20,20,4,4);g.fillStyle=b.accent;g.fillRect(13,11,6,10);}
     else{g.fillStyle="#17102c";g.fillRect(3,3,26,26);g.fillStyle="#44356f";g.fillRect(6,6,20,20);g.fillStyle=b.accent;g.fillRect(14,3,4,7);g.fillRect(14,22,4,7);g.fillRect(3,14,7,4);g.fillRect(22,14,7,4);g.fillStyle="#f2d7ff";g.fillRect(12,12,8,8);}
+    if(variant>=4){g.fillStyle=shadeColor(b.accent,-28);if(variant===4){g.fillRect(3,15,26,2);g.fillRect(15,3,2,26);}else if(variant===5){g.fillRect(5,5,22,2);g.fillRect(5,25,22,2);g.fillRect(5,5,2,22);g.fillRect(25,5,2,22);}else if(variant===6){g.fillRect(4,8,24,3);g.fillRect(8,4,3,24);g.fillStyle=b.torch;g.fillRect(13,13,6,6);}else{g.fillRect(4,4,24,24);g.fillStyle=b.floor;g.fillRect(7,7,18,18);g.fillStyle=b.accent;g.fillRect(14,5,4,22);g.fillRect(5,14,22,4);}}
     for(let i=0;i<10;i++){const x=2+Math.floor(rand()*28),y=2+Math.floor(rand()*28);g.fillStyle=rand()>.5?shadeColor(b.accent,-20):shadeColor(b.wallTop,-10);g.fillRect(x,y,1+(rand()>.72?1:0),1);}
   });
 }
@@ -512,12 +518,13 @@ function makeWallTile(b,biome,variant) {
     else if(biome===7){g.fillStyle="#4d412e";g.fillRect(5,5,22,22);g.fillStyle="#b18b4d";g.fillRect(7,7,18,18);g.fillStyle="#2a211b";g.fillRect(14,7,4,18);g.fillRect(7,14,18,4);}
     else if(biome===8){g.fillStyle="#4e3740";g.fillRect(5,5,22,22);g.fillStyle="#80616b";g.fillRect(7,7,18,18);g.fillStyle=b.torch;g.fillRect(9,9,4,4);g.fillRect(19,19,4,4);}
     else{g.fillStyle="#2b2350";g.fillRect(5,5,22,22);g.fillStyle="#6655a0";g.fillRect(7,7,18,18);g.fillStyle=b.accent;g.fillRect(14,6,4,20);g.fillRect(6,14,20,4);}
+    if(variant>=3){g.fillStyle=shadeColor(b.accent,-24);if(variant===3){g.fillRect(4,8,24,3);g.fillRect(4,21,24,3);}else if(variant===4){g.fillRect(7,4,3,24);g.fillRect(22,4,3,24);g.fillStyle=b.torch;g.fillRect(14,12,4,8);}else{g.fillRect(5,5,22,22);g.fillStyle=b.wall;g.fillRect(8,8,16,16);g.fillStyle=b.accent;g.fillRect(14,8,4,16);g.fillRect(8,14,16,4);}}
     for(let i=0;i<8;i++){const x=3+Math.floor(rand()*26),y=3+Math.floor(rand()*26);g.fillStyle=rand()>.5?shadeColor(b.wallTop,10):"#17111f";g.fillRect(x,y,2,1);}
     g.fillStyle="#0b0911";g.fillRect(0,0,32,1);g.fillRect(0,0,1,32);
   });
 }
-const FLOOR_TEXTURES=BIOMES.map((b,biome)=>[0,1,2,3].map(v=>makeFloorTile(b,biome,v)));
-const WALL_TEXTURES=BIOMES.map((b,biome)=>[0,1,2].map(v=>makeWallTile(b,biome,v)));
+const FLOOR_TEXTURES=BIOMES.map((b,biome)=>Array.from({length:8},(_,v)=>makeFloorTile(b,biome,v)));
+const WALL_TEXTURES=BIOMES.map((b,biome)=>Array.from({length:6},(_,v)=>makeWallTile(b,biome,v)));
 function makeDecorSprite(b,biome,kind) {
   return makePixelSprite(24,24,g=>{
     const shadow="#09070e",hi=shadeColor(b.accent,35),mid=b.accent;
@@ -818,7 +825,7 @@ for (let i = 0; i < 57; i++) {
   });
 }
 
-const BIOME_BOSS_NAMES=['CAVE TYRANT','SPORE MATRIARCH','ASH COLOSSUS','CRYPT REGENT','ABYSSAL ORACLE','FROST WARDEN','DROWNED KING','CLOCKWORK ARCHON','ASHEN GARDENER','DREAM EATER'];
+const BIOME_BOSS_NAMES=['CAVE TYRANT','SPORE MATRIARCH','ASH COLOSSUS','CRYPT REGENT','ABYSSAL ORACLE','FROST WARDEN','DROWNED KING','CLOCKWORK ARCHON','ASHEN GARDENER','DREAM EATER','CRYSTAL DEVOURER','ROOTBOUND IDOL','ARCHIVIST PRIME','OBSIDIAN EMPEROR','RED MOON HERALD'];
 for(let i=0;i<BIOMES.length*3;i++){
   const bIdx=Math.floor(i/3),variant=i%3;
   BOSS_TYPES.push({id:i+1,name:BIOME_BOSS_NAMES[bIdx]+' '+['I','II','III'][variant],biome:bIdx,floor:bIdx+1,hp:125+bIdx*16+variant*28,color:[BIOMES[bIdx].torch,BIOMES[bIdx].accent,BIOMES[bIdx].wallTop][variant],archetype:(bIdx*3+variant)%8,spriteSeed:9000+i*37});
