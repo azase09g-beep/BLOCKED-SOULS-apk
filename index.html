@@ -650,30 +650,13 @@ const CRAFT_MATERIALS=[
   {id:'ember',nameRu:'Уголь',nameEn:'Ember',color:'#f0783d'},
   {id:'void',nameRu:'Осколок Бездны',nameEn:'Void Shard',color:'#aa79e8'}
 ];
-const ACTIVE_PREFIX_RU=['Самодельный','Резной','Закалённый','Рунный','Древний','Заражённый','Звёздный','Пустотный'];
-const ACTIVE_PREFIX_EN=['Crude','Carved','Hardened','Runic','Ancient','Sporebound','Astral','Void'];
-const ACTIVE_NOUN_RU=['Импульс','Фонарь','Тотем','Ключ','Сердце','Компас','Идол','Скипетр'];
-const ACTIVE_NOUN_EN=['Pulse','Lantern','Totem','Key','Heart','Compass','Idol','Scepter'];
+const ACTIVE_PREFIX_RU=['Самодельный','Резной','Закалённый','Рунный'];
+const ACTIVE_PREFIX_EN=['Crude','Carved','Hardened','Runic'];
+const ACTIVE_NOUN_RU=['Импульс','Фонарь','Тотем','Ключ','Сердце','Компас','Идол','Скипетр','Гром','Магнит','Часы','Молот','Приманка','Алхимик','Разлом','Жнец'];
+const ACTIVE_NOUN_EN=['Pulse','Lantern','Totem','Key','Heart','Compass','Idol','Scepter','Thunder','Magnet','Clock','Hammer','Decoy','Alchemist','Rift','Reaper'];
 const ACTIVE_EFFECTS=[
-  {id:'burst',descRu:'Взрывная волна повреждает врагов рядом.',descEn:'A burst wave damages nearby enemies.'},
-  {id:'heal',descRu:'Восстанавливает здоровье.',descEn:'Restores health.'},
-  {id:'guard',descRu:'Защитный знак блокирует следующую атаку.',descEn:'A ward blocks the next hit.'},
-  {id:'blink',descRu:'Рывок с короткой неуязвимостью.',descEn:'Dash with brief invulnerability.'},
-  {id:'freeze',descRu:'Замедляет всех врагов в комнате.',descEn:'Slows every enemy in the room.'},
-  {id:'salvage',descRu:'Создаёт материалы для других рецептов.',descEn:'Creates materials for other recipes.'},
-  {id:'soul',descRu:'Поражает ближайшего врага.',descEn:'Strikes the nearest enemy.'},
-  {id:'nova',descRu:'Повреждает всех врагов и сбивает снаряды.',descEn:'Damages all enemies and clears hostile shots.'}
-];
-const ACTIVE_ITEM_CATALOG=Array.from({length:64},(_,i)=>{
-  const tier=Math.floor(i/8),effect=i%8,first=CRAFT_MATERIALS[i%8].id,second=CRAFT_MATERIALS[(i+1)%8].id;
-  const recipe={[first]:1+Math.floor(tier/4),[second]:1+Math.floor(tier/3)};
-  if(tier>=4)recipe[CRAFT_MATERIALS[(i+3)%8].id]=1;
-  const fx=ACTIVE_EFFECTS[effect];
-  return {id:'crafted_'+String(i+1).padStart(2,'0'),tier,effect,recipe,cooldown:Math.max(4,10-tier*.65),power:1+tier,
-    nameRu:ACTIVE_PREFIX_RU[tier]+' '+ACTIVE_NOUN_RU[effect],nameEn:ACTIVE_PREFIX_EN[tier]+' '+ACTIVE_NOUN_EN[effect],
-    descRu:fx.descRu+' Сила '+(tier+1)+'.',descEn:fx.descEn+' Power '+(tier+1)+'.',
-    color:['#f4a261','#62c5e8','#b9c0d1','#d6a8ff','#ff6b6b','#9cce68','#f0d36a','#aa79e8'][effect]};
-});
+{id:'burst',descRu:'Взрывная волна поражает ближайших врагов.',descEn:'A burst wave damages nearby enemies.'},{id:'heal',descRu:'Восстанавливает здоровье.',descEn:'Restores health.'},{id:'guard',descRu:'Защитный знак блокирует следующий удар.',descEn:'A ward blocks the next hit.'},{id:'blink',descRu:'Рывок с короткой неуязвимостью.',descEn:'Dash with brief invulnerability.'},{id:'freeze',descRu:'Замедляет всех врагов в комнате.',descEn:'Slows every enemy in the room.'},{id:'salvage',descRu:'Создаёт материалы для крафта.',descEn:'Creates crafting materials.'},{id:'soul',descRu:'Поражает ближайшего противника.',descEn:'Strikes the nearest enemy.'},{id:'nova',descRu:'Поражает всех врагов и сбивает снаряды.',descEn:'Damages all enemies and clears hostile shots.'},{id:'chain',descRu:'Молния перескакивает между несколькими врагами.',descEn:'Lightning jumps between several enemies.'},{id:'magnet',descRu:'Притягивает монеты и ресурсы.',descEn:'Pulls coins and materials toward you.'},{id:'haste',descRu:'На время ускоряет движение.',descEn:'Temporarily boosts movement speed.'},{id:'quake',descRu:'Отбрасывает врагов от героя.',descEn:'Knocks enemies away from the hero.'},{id:'decoy',descRu:'Создаёт отвлекающую приманку.',descEn:'Creates a decoy that distracts enemies.'},{id:'transmute',descRu:'Обменивает монеты на материалы.',descEn:'Exchanges coins for materials.'},{id:'rift',descRu:'Открывает три атакующих разлома.',descEn:'Opens three damaging rifts.'},{id:'harvest',descRu:'Поражает врагов и возвращает часть здоровья.',descEn:'Damages enemies and restores health.'}];
+const ACTIVE_ITEM_CATALOG=Array.from({length:64},(_,i)=>{const tier=Math.floor(i/16),effect=i%16,first=CRAFT_MATERIALS[(i*3+effect)%8].id,second=CRAFT_MATERIALS[(i*5+2)%8].id;const recipe={[first]:1+tier,[second]:1+Math.floor(tier/2)};if(tier>=2)recipe[CRAFT_MATERIALS[(i+5)%8].id]=tier;const fx=ACTIVE_EFFECTS[effect];return{id:'crafted_'+String(i+1).padStart(2,'0'),tier,effect,recipe,cooldown:Math.max(4,10-tier*1.15),power:1+tier,nameRu:ACTIVE_PREFIX_RU[tier]+' '+ACTIVE_NOUN_RU[effect],nameEn:ACTIVE_PREFIX_EN[tier]+' '+ACTIVE_NOUN_EN[effect],descRu:fx.descRu+' Уровень '+(tier+1)+'.',descEn:fx.descEn+' Tier '+(tier+1)+'.',color:['#f4a261','#62c5e8','#b9c0d1','#d6a8ff','#ff6b6b','#9cce68','#f0d36a','#aa79e8','#f6d365','#65d6ce','#e6a4ff','#d68b52','#9aa6ff','#b7d67a','#c4a1ff','#f07d9b'][effect]};});
 const MATERIAL_SPRITES=Object.fromEntries(CRAFT_MATERIALS.map((m,i)=>[m.id,makePixelSprite(16,16,g=>{
   g.fillStyle='#09070e';g.fillRect(2,2,12,12);g.fillStyle=m.color;
   if(i===0){g.fillRect(4,2,8,12);g.fillRect(2,5,12,6);g.fillStyle='#e6b878';g.fillRect(4,4,2,2);}
