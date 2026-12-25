@@ -823,7 +823,7 @@ for (let i = 0; i < 57; i++) {
     hp: 10 + (i % 6) * 4,
     speed: 45 + (i % 5) * 12,
     ranged: i % 3 === 0,
-    color: ['#8d99ae', '#2ec4b6', '#e63946', '#a8dadc', '#9b5de5'][bIdx],
+    color: BIOMES[bIdx].accent,
     archetype: i % 12,
     spriteSeed: 1200 + i * 19
   });
@@ -1244,6 +1244,9 @@ function update(dt) {
   if (p.dashCd > 0) p.dashCd -= dt;
   if (p.invuln > 0) p.invuln -= dt;
   if (p.hurtFlash > 0) p.hurtFlash = Math.max(0, p.hurtFlash - dt);
+  if (p.activeCooldown > 0) p.activeCooldown = Math.max(0,p.activeCooldown-dt);
+  if (p.guardTimer > 0) p.guardTimer = Math.max(0,p.guardTimer-dt);
+  refreshActiveButton();
 
   let mx = 0, my = 0;
   if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
@@ -1481,6 +1484,7 @@ function update(dt) {
 function damagePlayer(amt) {
   playSfx('hurt');
   const p = state.player;
+  if(p.guardTimer>0){p.guardTimer=0;spawnParticles(p.x,p.y,'#62c5e8',10);showBanner(lang==='ru'?'ЗАЩИТА ПОГЛОТИЛА УДАР':'WARD BLOCKED THE HIT');return;}
   p.hp = Math.max(0, p.hp - amt);
   p.invuln = 0.9;
   p.hurtFlash = 0.18;
@@ -1717,7 +1721,7 @@ document.getElementById('closeModal').onclick=()=>{
   else{
     document.getElementById('modal').style.display='none';
     if(modalReturnToMenu||!gameStarted){gamePaused=true;document.getElementById('mainMenu').style.display='flex';}
-    else gamePaused=false;
+    else {gamePaused=false;startMusic();refreshActiveButton();}
     modalReturnToMenu=false;
   }
 };
@@ -1744,7 +1748,7 @@ document.getElementById('btnBestiary').onclick = () => {
   const modal = document.getElementById('modal');
   const content = document.getElementById('modalContent');
   content.style.display='';
-  document.getElementById('modalTitle').textContent = TEXT[lang].bestiary + (lang === 'ru' ? ' (57 МОНСТРОВ / 20 БОССОВ)' : ' (57 MONSTERS / 20 BOSSES)');
+  document.getElementById('modalTitle').textContent = TEXT[lang].bestiary + (lang === 'ru' ? ' (57 МОНСТРОВ / 30 БОССОВ)' : ' (57 MONSTERS / 30 BOSSES)');
   content.innerHTML = '';
   BOSS_TYPES.forEach(b => {
     const card = document.createElement('div');
