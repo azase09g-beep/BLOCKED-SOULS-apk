@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#120c1d">
+<link rel="icon" type="image/webp" href="https://raw.githubusercontent.com/azase09g-beep/BLOCKED-SOULS-apk/main/assets/blocked_souls_app_icon.webp">
+<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/azase09g-beep/BLOCKED-SOULS-apk/main/assets/blocked_souls_app_icon.webp">
 <title>BLOCKED SOULS</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -290,6 +293,11 @@
   .inventory-workshop-note{padding:8px 10px;margin-bottom:10px;background:#27182f;border:2px solid #63456f;color:#e3c1f3;font-size:11px}.inventory-empty{grid-column:1/-1;padding:18px;background:#100c17;border:2px dashed #61466e;color:#b9a8c5;font-size:12px;text-align:center;line-height:1.5}
   .relic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.pixel-action{width:100%;min-height:34px;margin-top:6px;background:#33203d;border:2px solid #9a6e9d;color:#f4dfbb;font-size:10px}.pixel-action:disabled{opacity:.5}
   @media(max-width:560px){#mainMenu{padding:10px 12px;gap:6px}.menu-buttons{width:min(100%,320px);gap:6px}.menu-buttons button{min-height:36px;font-size:10px}.menu-buttons button.primary{min-height:44px}.inventory-tabs{gap:5px}.inventory-tab{font-size:10px}.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#modal{inset:3%;padding:8px}}
+
+  /* Art direction: use the shipped illustration as the title-screen background. */
+  #mainMenu{background-image:linear-gradient(90deg,rgba(8,6,14,.91) 0%,rgba(8,6,14,.76) 34%,rgba(8,6,14,.22) 70%,rgba(8,6,14,.12) 100%),linear-gradient(0deg,rgba(8,6,14,.36),transparent 54%),url("https://raw.githubusercontent.com/azase09g-beep/BLOCKED-SOULS-apk/main/assets/blocked_souls_menu.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;}
+  #mainMenu::before{background:repeating-linear-gradient(135deg,rgba(244,162,97,.025) 0 3px,transparent 3px 10px);}
+  @media(max-width:560px){#mainMenu{background-position:62% center!important}}
 </style>
 </head>
 <body>
