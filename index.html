@@ -232,6 +232,13 @@
   .mm-cell { border-radius:0;border:1px solid #30263d; }
   #banner { border-radius:0;box-shadow:4px 4px 0 #08060d; }
   #actionBtn { border-radius:0; }
+  #activeUseBtn { width:64px;height:64px;min-width:54px;padding:3px;background:#263448;border:3px solid #62c5e8;color:#d8f4ff;font-size:10px; }
+  #activeUseBtn:disabled { opacity:.42; }
+  #minimap { border:3px solid #72578a;box-shadow:3px 3px 0 #08060d,inset 0 0 0 2px #100b19;padding:5px;background:#090711; }
+  .mm-visited { background:#4d425f;box-shadow:inset 0 0 0 2px #76638a; }
+  .mm-current { background:#ffd27a;box-shadow:inset 0 0 0 2px #fff0c4; }
+  .card button { margin-top:6px;justify-self:start; }
+  button:disabled { opacity:.4; }
 
 </style>
 </head>
@@ -244,6 +251,7 @@
       <div class="hearts" id="hpDisplay">♥♥♥♥♥♥</div>
       <div class="stats" id="statsDisplay">FLOOR 1: CAVERN | COINS: 15 | SHOT: 0/4</div>
       <div class="stats" id="relicsDisplay">RELICS: Rift Blossom</div>
+      <div class="stats" id="inventoryDisplay">MATERIALS: WOOD 2 · STONE 2</div>
     </div>
 
     <div style="display:flex; flex-direction:column; align-items:flex-end;">
@@ -253,6 +261,7 @@
         <button id="btnLang">RU / EN</button>
         <button id="btnArchive">ARCHIVE</button>
         <button id="btnBestiary">BESTIARY</button>
+        <button id="btnInventory">INVENTORY / CRAFT</button>
         <button id="btnRestart">RESTART</button>
       </div>
       <div id="minimap"></div>
@@ -277,6 +286,7 @@
   <div id="mobileControls">
     <div class="stick-zone" id="moveStick"><div class="stick-knob" id="moveKnob"></div></div>
     <button id="actionBtn">DASH</button>
+    <button id="activeUseBtn" title="Use active item">USE</button>
     <div class="stick-zone" id="aimStick"><div class="stick-knob" id="aimKnob"></div></div>
   </div>
 
@@ -629,6 +639,174 @@ const RELIC_CATALOG = [
   { id: 'torch_crown', name: 'Torch Crown', descRu: 'Огненные снаряды поджигают врагов.', descEn: 'Flaming projectiles burn enemies.', cost: 14, color: '#ff9f1c' }
 ];
 
+
+const CRAFT_MATERIALS=[
+  {id:'wood',nameRu:'Дерево',nameEn:'Wood',color:'#b77943'},
+  {id:'stone',nameRu:'Камень',nameEn:'Stone',color:'#8b91a1'},
+  {id:'iron',nameRu:'Железо',nameEn:'Iron',color:'#b7c0c8'},
+  {id:'crystal',nameRu:'Кристалл',nameEn:'Crystal',color:'#55c9e8'},
+  {id:'bone',nameRu:'Кость',nameEn:'Bone',color:'#ded0ae'},
+  {id:'spore',nameRu:'Споры',nameEn:'Spores',color:'#9cce68'},
+  {id:'ember',nameRu:'Уголь',nameEn:'Ember',color:'#f0783d'},
+  {id:'void',nameRu:'Осколок Бездны',nameEn:'Void Shard',color:'#aa79e8'}
+];
+const ACTIVE_PREFIX_RU=['Самодельный','Резной','Закалённый','Рунный','Древний','Заражённый','Звёздный','Пустотный'];
+const ACTIVE_PREFIX_EN=['Crude','Carved','Hardened','Runic','Ancient','Sporebound','Astral','Void'];
+const ACTIVE_NOUN_RU=['Импульс','Фонарь','Тотем','Ключ','Сердце','Компас','Идол','Скипетр'];
+const ACTIVE_NOUN_EN=['Pulse','Lantern','Totem','Key','Heart','Compass','Idol','Scepter'];
+const ACTIVE_EFFECTS=[
+  {id:'burst',descRu:'Взрывная волна повреждает врагов рядом.',descEn:'A burst wave damages nearby enemies.'},
+  {id:'heal',descRu:'Восстанавливает здоровье.',descEn:'Restores health.'},
+  {id:'guard',descRu:'Защитный знак блокирует следующую атаку.',descEn:'A ward blocks the next hit.'},
+  {id:'blink',descRu:'Рывок с короткой неуязвимостью.',descEn:'Dash with brief invulnerability.'},
+  {id:'freeze',descRu:'Замедляет всех врагов в комнате.',descEn:'Slows every enemy in the room.'},
+  {id:'salvage',descRu:'Создаёт материалы для других рецептов.',descEn:'Creates materials for other recipes.'},
+  {id:'soul',descRu:'Поражает ближайшего врага.',descEn:'Strikes the nearest enemy.'},
+  {id:'nova',descRu:'Повреждает всех врагов и сбивает снаряды.',descEn:'Damages all enemies and clears hostile shots.'}
+];
+const ACTIVE_ITEM_CATALOG=Array.from({length:64},(_,i)=>{
+  const tier=Math.floor(i/8),effect=i%8,first=CRAFT_MATERIALS[i%8].id,second=CRAFT_MATERIALS[(i+1)%8].id;
+  const recipe={[first]:1+Math.floor(tier/4),[second]:1+Math.floor(tier/3)};
+  if(tier>=4)recipe[CRAFT_MATERIALS[(i+3)%8].id]=1;
+  const fx=ACTIVE_EFFECTS[effect];
+  return {id:'crafted_'+String(i+1).padStart(2,'0'),tier,effect,recipe,cooldown:Math.max(4,10-tier*.65),power:1+tier,
+    nameRu:ACTIVE_PREFIX_RU[tier]+' '+ACTIVE_NOUN_RU[effect],nameEn:ACTIVE_PREFIX_EN[tier]+' '+ACTIVE_NOUN_EN[effect],
+    descRu:fx.descRu+' Сила '+(tier+1)+'.',descEn:fx.descEn+' Power '+(tier+1)+'.',
+    color:['#f4a261','#62c5e8','#b9c0d1','#d6a8ff','#ff6b6b','#9cce68','#f0d36a','#aa79e8'][effect]};
+});
+const MATERIAL_SPRITES=Object.fromEntries(CRAFT_MATERIALS.map((m,i)=>[m.id,makePixelSprite(16,16,g=>{
+  g.fillStyle='#09070e';g.fillRect(2,2,12,12);g.fillStyle=m.color;
+  if(i===0){g.fillRect(4,2,8,12);g.fillRect(2,5,12,6);g.fillStyle='#e6b878';g.fillRect(4,4,2,2);}
+  else if(i===1){g.fillRect(3,5,10,8);g.fillRect(5,2,6,4);g.fillStyle='#c5c9d2';g.fillRect(5,5,3,2);}
+  else if(i===2){g.fillRect(4,2,8,12);g.fillRect(2,5,12,7);g.fillStyle='#f5f7f8';g.fillRect(5,3,2,3);}
+  else if(i===3){g.fillStyle='#1d4560';g.fillRect(4,2,8,12);g.fillStyle=m.color;g.fillRect(6,1,5,11);g.fillStyle='#d8f8ff';g.fillRect(7,3,2,4);}
+  else if(i===4){g.fillRect(3,3,10,10);g.fillRect(5,1,6,14);g.fillStyle='#fff0cf';g.fillRect(6,4,3,2);}
+  else if(i===5){g.fillRect(3,8,10,5);g.fillRect(5,4,6,6);g.fillStyle='#d8f0a8';g.fillRect(7,2,3,4);}
+  else if(i===6){g.fillRect(4,5,8,9);g.fillRect(6,2,4,5);g.fillStyle='#ffc06b';g.fillRect(7,3,2,5);}
+  else{g.fillRect(3,3,10,10);g.fillStyle='#e0c7ff';g.fillRect(6,1,4,13);g.fillRect(1,6,14,4);}
+  g.fillStyle='#fff0cf';g.fillRect(4,4,2,2);
+})]));
+const COIN_SPRITE=makePixelSprite(16,16,g=>{g.fillStyle='#6b3d14';g.fillRect(3,2,10,12);g.fillStyle='#f6c945';g.fillRect(4,2,8,12);g.fillStyle='#fff1a8';g.fillRect(6,3,3,3);g.fillStyle='#b87920';g.fillRect(6,9,4,2);});
+const HEART_SPRITE=makePixelSprite(16,16,g=>{g.fillStyle='#5a152d';g.fillRect(2,5,5,8);g.fillRect(9,5,5,8);g.fillRect(4,3,8,10);g.fillStyle='#ed4967';g.fillRect(3,4,4,7);g.fillRect(9,4,4,7);g.fillStyle='#ffb0bd';g.fillRect(4,4,2,2);});
+const ACTIVE_ITEM_SPRITES=new Map();
+function activeItemSprite(item){
+  if(!ACTIVE_ITEM_SPRITES.has(item.id)){
+    const bright=shadeColor(item.color,48),dark=shadeColor(item.color,-65);
+    ACTIVE_ITEM_SPRITES.set(item.id,makePixelSprite(24,24,g=>{
+      g.fillStyle='#08060d';g.fillRect(2,2,20,20);g.fillStyle=dark;g.fillRect(4,4,16,16);g.fillStyle=item.color;
+      const shapes=[
+        ()=>{g.fillRect(10,3,4,18);g.fillRect(3,10,18,4);g.fillRect(6,6,12,12);},
+        ()=>{g.fillRect(8,3,8,18);g.fillRect(5,7,14,10);g.fillStyle=bright;g.fillRect(10,5,4,7);},
+        ()=>{g.fillRect(5,5,14,14);g.fillRect(9,2,6,20);g.fillRect(2,9,20,6);},
+        ()=>{g.fillRect(5,3,14,18);g.fillRect(8,7,8,10);g.fillStyle=bright;g.fillRect(10,5,4,5);},
+        ()=>{g.fillRect(4,5,16,14);g.fillRect(8,2,8,20);g.fillStyle=bright;g.fillRect(9,7,6,7);},
+        ()=>{g.fillRect(4,4,16,16);g.fillRect(7,2,10,20);g.fillStyle=bright;g.fillRect(8,7,8,5);},
+        ()=>{g.fillRect(3,8,18,8);g.fillRect(8,3,8,18);g.fillStyle=bright;g.fillRect(10,9,4,5);},
+        ()=>{g.fillRect(4,4,16,16);g.fillRect(10,1,4,22);g.fillRect(1,10,22,4);}
+      ];
+      shapes[item.effect]();g.fillStyle='#fff0cf';g.fillRect(10+(item.tier%3),9,3,3);
+      for(let k=0;k<=item.tier;k++)g.fillRect(4+k*2,21,1,2);
+      g.fillStyle=bright;g.fillRect(4,4,3,2);
+    }));
+  }
+  return ACTIVE_ITEM_SPRITES.get(item.id);
+}
+function pickupSprite(pk){
+  if(pk.kind==='coin')return COIN_SPRITE;
+  if(pk.kind==='heart')return HEART_SPRITE;
+  if(pk.kind==='material')return MATERIAL_SPRITES[pk.material]||COIN_SPRITE;
+  return COIN_SPRITE;
+}
+function materialName(id){const m=CRAFT_MATERIALS.find(x=>x.id===id);return m?(lang==='ru'?m.nameRu:m.nameEn):id;}
+function itemName(item){return lang==='ru'?item.nameRu:item.nameEn;}
+
+
+
+function canCraftActiveItem(item){return Object.entries(item.recipe).every(([id,n])=>(state.inventory.materials[id]||0)>=n);}
+function craftActiveItem(id){
+  const item=ACTIVE_ITEM_CATALOG.find(x=>x.id===id);if(!item)return false;
+  if(state.inventory.activeItems.includes(id)){showBanner(lang==='ru'?'УЖЕ СОЗДАНО':'ALREADY CRAFTED');return false;}
+  if(state.inventory.activeItems.length>=3){showBanner(lang==='ru'?'ВСЕ 3 СЛОТА ЗАНЯТЫ':'ALL 3 SLOTS ARE FULL');return false;}
+  if(!canCraftActiveItem(item)){showBanner(lang==='ru'?'НЕ ХВАТАЕТ МАТЕРИАЛОВ':'NOT ENOUGH MATERIALS');return false;}
+  Object.entries(item.recipe).forEach(([mat,n])=>state.inventory.materials[mat]-=n);
+  state.inventory.activeItems.push(id);if(!state.inventory.equippedItem)state.inventory.equippedItem=id;
+  playSfx('pickup');showBanner((lang==='ru'?'СОЗДАНО: ':'CRAFTED: ')+itemName(item));updateHUD();return true;
+}
+function equipActiveItem(id){
+  if(!state.inventory.activeItems.includes(id))return;
+  state.inventory.equippedItem=id;showBanner((lang==='ru'?'ЭКИПИРОВАНО: ':'EQUIPPED: ')+itemName(ACTIVE_ITEM_CATALOG.find(x=>x.id===id)));
+  refreshActiveButton();updateHUD();
+}
+function refreshActiveButton(){
+  const btn=document.getElementById('activeUseBtn');if(!btn||!state.player||!state.inventory)return;
+  const item=ACTIVE_ITEM_CATALOG.find(x=>x.id===state.inventory.equippedItem);
+  if(!item){btn.textContent=lang==='ru'?'АКТИВКА':'ACTIVE';btn.title=lang==='ru'?'Создай предмет в инвентаре':'Craft an item in inventory';btn.disabled=false;return;}
+  const cd=state.player.activeCooldown||0;btn.textContent=cd>0?String(Math.ceil(cd)):(lang==='ru'?'ИСП.':'USE');
+  btn.title=itemName(item);btn.disabled=cd>0||gamePaused||state.gameOver;
+}
+function damageEnemyDirect(en,damage,r){
+  en.hp-=damage;en.hurtFlash=.16;spawnParticles(en.x,en.y,en.color||'#f4a261',7);
+  if(en.hp<=0){
+    const idx=r.enemies.indexOf(en);if(idx>=0)r.enemies.splice(idx,1);
+    spawnParticles(en.x,en.y,en.color||'#f4a261',16);state.pickups.push({x:en.x,y:en.y,kind:'coin'});
+    if(en.isBoss){r.trapdoor=true;showBanner(TEXT[lang].bossDefeated);}
+  }
+}
+function useActiveItem(){
+  const p=state.player,r=state.rooms[state.currentCoord],item=ACTIVE_ITEM_CATALOG.find(x=>x.id===state.inventory.equippedItem);
+  if(!item){openInventory();return;}
+  if(p.activeCooldown>0||gamePaused||state.gameOver)return;
+  const power=item.tier+1;p.activeCooldown=item.cooldown;
+  if(item.effect===0){
+    const radius=92+power*12;
+    for(let i=r.enemies.length-1;i>=0;i--){const en=r.enemies[i];if(Math.hypot(en.x-p.x,en.y-p.y)<radius)damageEnemyDirect(en,13+power*5,r);}
+    spawnParticles(p.x,p.y,item.color,18);
+  }else if(item.effect===1){p.hp=Math.min(p.maxHp,p.hp+2+Math.ceil(power/2));spawnParticles(p.x,p.y,'#ed4967',12);}
+  else if(item.effect===2){p.guardTimer=2.5+power*.45;spawnParticles(p.x,p.y,'#62c5e8',14);}
+  else if(item.effect===3){
+    const len=Math.hypot(p.lastDx,p.lastDy)||1,b=r.bounds;
+    p.x=Math.max(b.left+24,Math.min(b.right-24,p.x+p.lastDx/len*(75+power*10)));
+    p.y=Math.max(b.top+24,Math.min(b.bottom-24,p.y+p.lastDy/len*(75+power*10)));
+    p.invuln=Math.max(p.invuln,.65+power*.08);spawnParticles(p.x,p.y,'#d6a8ff',12);
+  }else if(item.effect===4){r.enemies.forEach(en=>{en.frozen=Math.max(en.frozen||0,2.2+power*.55);});spawnParticles(W/2,H/2,'#a9e5ff',18);}
+  else if(item.effect===5){for(let i=0;i<2+power;i++){const mat=CRAFT_MATERIALS[(Math.floor(Math.random()*CRAFT_MATERIALS.length)+item.tier)%CRAFT_MATERIALS.length];state.inventory.materials[mat.id]++;}spawnParticles(p.x,p.y,'#9cce68',14);}
+  else if(item.effect===6){
+    let target=null,best=Infinity;r.enemies.forEach(en=>{const d=Math.hypot(en.x-p.x,en.y-p.y);if(d<best){best=d;target=en;}});
+    if(target)damageEnemyDirect(target,25+power*8,r);else spawnParticles(p.x,p.y,item.color,10);
+  }else{
+    for(let i=r.enemies.length-1;i>=0;i--)damageEnemyDirect(r.enemies[i],10+power*5,r);
+    state.enemyBullets.length=0;spawnParticles(p.x,p.y,'#f0a6ff',24);
+  }
+  playSfx('pickup');refreshActiveButton();updateHUD();
+}
+function openInventory(){
+  gamePaused=true;stopMusic();modalReturnToMenu=false;settingsReturnToMenu=false;
+  const modal=document.getElementById('modal'),content=document.getElementById('modalContent');
+  document.getElementById('mainMenu').style.display='none';
+  document.getElementById('modalTitle').textContent=lang==='ru'?'ИНВЕНТАРЬ И КРАФТ':'INVENTORY & CRAFT';
+  content.innerHTML='';content.style.display='grid';content.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))';
+  const summary=document.createElement('div');summary.className='card';summary.style.gridColumn='1/-1';summary.style.display='block';
+  const head=document.createElement('div');head.className='card-title';head.textContent=lang==='ru'?'РЕСУРСЫ • МАТЕРИАЛЫ ДЛЯ КРАФТА':'RESOURCES • CRAFTING MATERIALS';summary.appendChild(head);
+  const resourceRow=document.createElement('div');resourceRow.style.display='flex';resourceRow.style.flexWrap='wrap';resourceRow.style.gap='8px';
+  CRAFT_MATERIALS.forEach(mat=>{const item=document.createElement('div');item.style.display='flex';item.style.alignItems='center';item.style.gap='4px';const icon=document.createElement('img');icon.className='sprite-icon';icon.src=MATERIAL_SPRITES[mat.id].toDataURL();const label=document.createElement('span');label.textContent=(lang==='ru'?mat.nameRu:mat.nameEn)+': '+state.inventory.materials[mat.id];item.appendChild(icon);item.appendChild(label);resourceRow.appendChild(item);});
+  summary.appendChild(resourceRow);
+  const slots=document.createElement('div');slots.className='setting-note';const equipped=ACTIVE_ITEM_CATALOG.find(x=>x.id===state.inventory.equippedItem);
+  slots.textContent=(lang==='ru'?'АКТИВНЫХ СЛОТОВ: ':'ACTIVE SLOTS: ')+state.inventory.activeItems.length+'/3'+(equipped?' • '+(lang==='ru'?'ЭКИПИРОВАНО: ':'EQUIPPED: ')+itemName(equipped):'');summary.appendChild(slots);content.appendChild(summary);
+  ACTIVE_ITEM_CATALOG.forEach(item=>{
+    const owned=state.inventory.activeItems.includes(item.id),equippedNow=state.inventory.equippedItem===item.id;
+    const card=document.createElement('div');card.className='card';card.style.borderColor=equippedNow?'#62c5e8':owned?'#9b5de5':'#4a3f55';
+    const visual=document.createElement('div');visual.className='card-visual';const icon=document.createElement('img');icon.className='sprite-icon';icon.src=activeItemSprite(item).toDataURL();visual.appendChild(icon);
+    const copy=document.createElement('div');copy.className='card-copy';const title=document.createElement('div');title.className='card-title';title.style.color=item.color;title.textContent=itemName(item)+' • T'+(item.tier+1);
+    const desc=document.createElement('div');desc.textContent=lang==='ru'?item.descRu:item.descEn;
+    const recipe=document.createElement('div');recipe.className='setting-note';recipe.textContent=(lang==='ru'?'РЕЦЕПТ: ':'RECIPE: ')+Object.entries(item.recipe).map(([id,n])=>materialName(id)+' ×'+n).join(' + ');
+    const action=document.createElement('button');
+    if(owned){action.textContent=equippedNow?(lang==='ru'?'ЭКИПИРОВАНО':'EQUIPPED'):(lang==='ru'?'ЭКИПИРОВАТЬ':'EQUIP');action.disabled=equippedNow;action.onclick=()=>{equipActiveItem(item.id);openInventory();};}
+    else{action.textContent=lang==='ru'?'СОЗДАТЬ':'CRAFT';action.disabled=!canCraftActiveItem(item)||state.inventory.activeItems.length>=3;action.onclick=()=>{if(craftActiveItem(item.id))openInventory();};}
+    copy.appendChild(title);copy.appendChild(desc);copy.appendChild(recipe);copy.appendChild(action);card.appendChild(visual);card.appendChild(copy);content.appendChild(card);
+  });
+  modal.style.display='flex';
+}
+
 const MONSTER_TYPES = [];
 const BOSS_TYPES = [];
 const BASE_ENEMY_NAMES = [
@@ -689,9 +867,12 @@ function initGame() {
       facing: 1,
       lastDx: 1,
       lastDy: 0,
-      relics: ['rift_blossom']
+      relics: ['rift_blossom'],
+      guardTimer: 0,
+      activeCooldown: 0
     },
     rooms: {},
+    inventory:{materials:{wood:2,stone:2,iron:0,crystal:0,bone:0,spore:0,ember:0,void:0},activeItems:[],equippedItem:null},
     currentCoord: '3,3',
     bullets: [],
     enemyBullets: [],
@@ -866,6 +1047,9 @@ function updateHUD() {
     `${t.floor} ${state.floor}: ${t.biomeNames[r.biomeIdx]} | ${t.coins}: ${state.coins} | ${t.shot}: ${state.shotCounter}/4`;
   const names = p.relics.map(id => RELIC_CATALOG.find(x => x.id === id)?.name || id);
   document.getElementById('relicsDisplay').textContent = `${t.relics}: ${names.join(', ')}`;
+  const materialSummary=CRAFT_MATERIALS.filter(m=>state.inventory.materials[m.id]>0).map(m=>(lang==='ru'?m.nameRu:m.nameEn)+' '+state.inventory.materials[m.id]).join(' · ');
+  document.getElementById('inventoryDisplay').textContent=(lang==='ru'?'РЕСУРСЫ: ':'MATERIALS: ')+(materialSummary||'—');
+  document.getElementById('btnInventory').textContent=lang==='ru'?'ИНВЕНТАРЬ / КРАФТ':'INVENTORY / CRAFT';
   document.getElementById('btnArchive').textContent = t.archive;
   document.getElementById('btnBestiary').textContent = t.bestiary;
   document.getElementById('btnRestart').textContent = t.restart;
@@ -873,6 +1057,7 @@ function updateHUD() {
   document.getElementById('btnSettings').textContent = t.settings;
   document.getElementById('btnLang').textContent = lang.toUpperCase()+' / '+(lang==='ru'?'EN':'RU');
   document.getElementById('actionBtn').textContent = t.dash;
+  refreshActiveButton();
 
   const shopEl = document.getElementById('shopOverlay');
   if (r.type === 'shop' && r.shopOffers.length > 0) {
@@ -1142,6 +1327,7 @@ function update(dt) {
         if (pr.hp <= 0) {
           spawnParticles(pr.x, pr.y, '#8d6e63', 8);
           if (Math.random() < 0.4) state.pickups.push({ x: pr.x, y: pr.y, kind: 'coin' });
+          const mat=CRAFT_MATERIALS[(r.biomeIdx+Math.floor(Math.random()*CRAFT_MATERIALS.length))%CRAFT_MATERIALS.length];state.pickups.push({x:pr.x,y:pr.y,kind:'material',material:mat.id,amount:1});
           r.props.splice(j, 1);
         }
         break;
@@ -1159,6 +1345,7 @@ function update(dt) {
         if (en.hp <= 0) {
           spawnParticles(en.x, en.y, en.color, 14);
           state.pickups.push({ x: en.x, y: en.y, kind: Math.random() < 0.25 ? 'heart' : 'coin' });
+          if(Math.random()<.32||en.isBoss){const drops=en.isBoss?4:1;for(let d=0;d<drops;d++){const mat=CRAFT_MATERIALS[(r.biomeIdx+Math.floor(Math.random()*CRAFT_MATERIALS.length))%CRAFT_MATERIALS.length];state.pickups.push({x:en.x+(Math.random()-.5)*28,y:en.y+(Math.random()-.5)*28,kind:'material',material:mat.id,amount:1});}}
           if (en.isBoss) {
             r.trapdoor = true;
             showBanner(TEXT[lang].bossDefeated);
@@ -1276,6 +1463,7 @@ function update(dt) {
       playSfx('pickup');
       if (pk.kind === 'coin') state.coins += 2;
       if (pk.kind === 'heart') p.hp = Math.min(p.maxHp, p.hp + 2);
+      if(pk.kind==='material'&&state.inventory.materials[pk.material]!==undefined){state.inventory.materials[pk.material]+=pk.amount||1;showBanner((lang==='ru'?'РЕСУРС: ':'MATERIAL: ')+materialName(pk.material));}
       state.pickups.splice(i, 1);
       updateHUD();
     }
@@ -1378,9 +1566,7 @@ function draw() {
 
   r.props.forEach(pr=>{const sprite=PROP_SPRITES[r.biomeIdx][pr.kind%PROP_SPRITES[r.biomeIdx].length];ctx.drawImage(sprite,Math.round(pr.x-20),Math.round(pr.y-20),40,40);});
 
-  state.pickups.forEach(pk => {
-    drawPixelRect(pk.x - 4, pk.y - 4, 8, 8, pk.kind === 'coin' ? '#ffd166' : '#ef476f');
-  });
+  state.pickups.forEach(pk=>{const sprite=pickupSprite(pk),size=pk.kind==='material'?26:22;ctx.drawImage(sprite,Math.round(pk.x-size/2),Math.round(pk.y-size/2),size,size);});
 
   state.rifts.forEach(rf => {
     ctx.strokeStyle = '#9b5de5';
@@ -1517,6 +1703,8 @@ function closeSettings(){
 document.getElementById('btnLang').onclick=toggleLanguage;
 document.getElementById('btnMenu').onclick=openMainMenu;
 document.getElementById('btnSettings').onclick=openSettings;
+document.getElementById('btnInventory').onclick=openInventory;
+document.getElementById('activeUseBtn').onclick=useActiveItem;
 document.getElementById('menuPlay').onclick=startGame;
 document.getElementById('menuSettings').onclick=openSettings;
 document.getElementById('menuLanguage').onclick=toggleLanguage;
