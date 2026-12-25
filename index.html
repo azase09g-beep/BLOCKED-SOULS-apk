@@ -989,8 +989,8 @@ function triggerDash() {
     const len = Math.hypot(p.lastDx, p.lastDy) || 1;
     p.x += (p.lastDx / len) * 36;
     p.y += (p.lastDy / len) * 36;
-    p.x = Math.max(44, Math.min(W - 44, p.x));
-    p.y = Math.max(44, Math.min(H - 44, p.y));
+    const r=state.rooms[state.currentCoord],b=r.bounds;
+    p.x=Math.max(b.left+20,Math.min(b.right-20,p.x));p.y=Math.max(b.top+20,Math.min(b.bottom-20,p.y));
     spawnParticles(p.x, p.y, '#9b5de5', 8);
   }
 }
@@ -1031,16 +1031,17 @@ function shoot(angle) {
 function switchRoom(nextKey, entrySide) {
   state.currentCoord = nextKey;
   const r = state.rooms[nextKey];
+  const bounds=r.bounds||{left:32,top:32,right:W-32,bottom:H-32};
   r.visited = true;
   state.bullets = [];
   state.enemyBullets = [];
   state.rifts = [];
   state.transition = 0.25;
 
-  if (entrySide === 'left') { state.player.x = 52; state.player.y = H / 2; }
-  if (entrySide === 'right') { state.player.x = W - 52; state.player.y = H / 2; }
-  if (entrySide === 'up') { state.player.x = W / 2; state.player.y = 52; }
-  if (entrySide === 'down') { state.player.x = W / 2; state.player.y = H - 52; }
+  if (entrySide === 'left') { state.player.x = bounds.left+30; state.player.y = H / 2; }
+  if (entrySide === 'right') { state.player.x = bounds.right-30; state.player.y = H / 2; }
+  if (entrySide === 'up') { state.player.x = W / 2; state.player.y = bounds.top+30; }
+  if (entrySide === 'down') { state.player.x = W / 2; state.player.y = bounds.bottom-30; }
 
   renderMinimap();
   updateHUD();
@@ -1052,6 +1053,7 @@ function update(dt) {
 
   const p = state.player;
   const r = state.rooms[state.currentCoord];
+  const bounds=r.bounds||{left:32,top:32,right:W-32,bottom:H-32};
   p.anim += dt * 8;
   if (p.fireCd > 0) p.fireCd -= dt;
   if (p.dashCd > 0) p.dashCd -= dt;
@@ -1080,19 +1082,18 @@ function update(dt) {
   const doorOpen = r.cleared;
   const inHorizDoor = Math.abs(p.y - H / 2) <= 34;
   const inVertDoor = Math.abs(p.x - W / 2) <= 34;
-  const edge = 40;
 
   // Doorway crossing is checked before wall clamping. The player must be
   // inside the doorway lane and the destination must be a generated room.
-  if (doorOpen && nb.left && inHorizDoor && p.x <= edge) { switchRoom(nb.left, 'right'); return; }
-  if (doorOpen && nb.right && inHorizDoor && p.x >= W - edge) { switchRoom(nb.right, 'left'); return; }
-  if (doorOpen && nb.up && inVertDoor && p.y <= edge) { switchRoom(nb.up, 'down'); return; }
-  if (doorOpen && nb.down && inVertDoor && p.y >= H - edge) { switchRoom(nb.down, 'up'); return; }
+  if (doorOpen && nb.left && inHorizDoor && p.x <= bounds.left+12) { switchRoom(nb.left, 'right'); return; }
+  if (doorOpen && nb.right && inHorizDoor && p.x >= bounds.right-12) { switchRoom(nb.right, 'left'); return; }
+  if (doorOpen && nb.up && inVertDoor && p.y <= bounds.top+12) { switchRoom(nb.up, 'down'); return; }
+  if (doorOpen && nb.down && inVertDoor && p.y >= bounds.bottom-12) { switchRoom(nb.down, 'up'); return; }
 
   // Closed doors and wall sections stop movement cleanly; no invisible
   // gap, stuck player, or accidental room change at a corner.
-  p.x = Math.max(edge, Math.min(W - edge, p.x));
-  p.y = Math.max(edge, Math.min(H - edge, p.y));
+  p.x = Math.max(bounds.left+18, Math.min(bounds.right-18, p.x));
+  p.y = Math.max(bounds.top+18, Math.min(bounds.bottom-18, p.y));
 
   if(r.type==='treasure'&&!r.chestOpen&&Math.hypot(p.x-W/2,p.y-H/2)<42){
     r.chestOpen=true;const reward=r.relicReward||RELIC_CATALOG[Math.floor(Math.random()*RELIC_CATALOG.length)];
@@ -1131,7 +1132,7 @@ function update(dt) {
     b.x += b.vx * dt;
     b.y += b.vy * dt;
     b.life -= dt;
-    let hit = b.life <= 0 || b.x < 34 || b.x > W - 34 || b.y < 34 || b.y > H - 34;
+    let hit=b.life<=0||b.x<bounds.left+18||b.x>bounds.right-18||b.y<bounds.top+18||b.y>bounds.bottom-18;
 
     for (let j = r.props.length - 1; j >= 0; j--) {
       const pr = r.props[j];
@@ -1214,7 +1215,8 @@ function update(dt) {
     const dx = p.x - en.x;
     const dy = p.y - en.y;
     const d = Math.hypot(dx, dy) || 1;
-    const spd=en.isBoss?(en.phase===2?68:48):en.speed;
+    if(en.frozen>0)en.frozen=Math.max(0,en.frozen-dt);
+    const spd=(en.isBoss?(en.phase===2?68:48):en.speed)*(en.frozen>0?.14:1);
     if(en.isBoss&&en.archetype%4===1){
       const orbit=Math.sin(Date.now()*.0012+en.id)*.7;
       en.x+=((dx/d)*.55+(-dy/d)*orbit)*spd*dt;en.y+=((dy/d)*.55+(dx/d)*orbit)*spd*dt;
@@ -1240,6 +1242,7 @@ function update(dt) {
       }
     }
 
+    en.x=Math.max(bounds.left+36,Math.min(bounds.right-36,en.x));en.y=Math.max(bounds.top+36,Math.min(bounds.bottom-36,en.y));
     const hitDist = en.isBoss ? 24 : 16;
     if (d < hitDist && p.invuln <= 0) {
       damagePlayer(1);
@@ -1262,7 +1265,7 @@ function update(dt) {
       state.enemyBullets.splice(i, 1);
       continue;
     }
-    if (eb.life <= 0 || eb.x < 34 || eb.x > W - 34 || eb.y < 34 || eb.y > H - 34) {
+    if (eb.life <= 0 || eb.x < bounds.left+18 || eb.x > bounds.right-18 || eb.y < bounds.top+18 || eb.y > bounds.bottom-18) {
       state.enemyBullets.splice(i, 1);
     }
   }
@@ -1330,25 +1333,26 @@ function draw() {
   ctx.imageSmoothingEnabled = false;
   const r = state.rooms[state.currentCoord];
   const b = BIOMES[r.biomeIdx];
+  const bounds=r.bounds||{left:32,top:32,right:W-32,bottom:H-32};
 
   const tile=32,floorSet=FLOOR_TEXTURES[r.biomeIdx];
-  for(let y=0;y<H;y+=tile)for(let x=0;x<W;x+=tile){const variant=(Math.floor(x/tile)*3+Math.floor(y/tile)*5+r.roomSeed)%floorSet.length;ctx.drawImage(floorSet[variant],x,y,tile,tile);}
+  ctx.fillStyle='#08070e';ctx.fillRect(0,0,W,H);
+  for(let y=bounds.top;y<bounds.bottom;y+=tile)for(let x=bounds.left;x<bounds.right;x+=tile){const sw=Math.min(tile,bounds.right-x),sh=Math.min(tile,bounds.bottom-y),variant=(Math.floor(x/tile)*3+Math.floor(y/tile)*5+r.roomSeed)%floorSet.length;ctx.drawImage(floorSet[variant],0,0,sw,sh,x,y,sw,sh);}
   drawRoomFloorMotif(r,b);
   r.decor.forEach(d=>{const sprite=DECOR_SPRITES[r.biomeIdx][d.kind%DECOR_SPRITES[r.biomeIdx].length];ctx.drawImage(sprite,Math.round(d.x-24),Math.round(d.y-24),48,48);});
-  const walls=WALL_TEXTURES[r.biomeIdx];drawTiledWall(0,0,W,32,walls,r.roomSeed);drawTiledWall(0,H-32,W,32,walls,r.roomSeed+1);drawTiledWall(0,0,32,H,walls,r.roomSeed+2);drawTiledWall(W-32,0,32,H,walls,r.roomSeed+1);
-  drawPixelRect(30,30,W-60,3,b.wallTop);drawPixelRect(30,H-33,W-60,3,b.wallTop);
-  if(r.type==='boss'){drawPixelRect(31,31,W-62,3,'#8f3442');drawPixelRect(31,H-34,W-62,3,'#8f3442');}
-  else if(r.type==='treasure'){drawPixelRect(31,31,W-62,3,'#d4a84e');drawPixelRect(31,H-34,W-62,3,'#d4a84e');}
+  const walls=WALL_TEXTURES[r.biomeIdx];drawTiledWall(bounds.left,bounds.top,bounds.width,32,walls,r.roomSeed);drawTiledWall(bounds.left,bounds.bottom-32,bounds.width,32,walls,r.roomSeed+1);drawTiledWall(bounds.left,bounds.top,32,bounds.height,walls,r.roomSeed+2);drawTiledWall(bounds.right-32,bounds.top,32,bounds.height,walls,r.roomSeed+1);
+  drawPixelRect(bounds.left+30,bounds.top+30,bounds.width-60,3,b.wallTop);drawPixelRect(bounds.left+30,bounds.bottom-33,bounds.width-60,3,b.wallTop);
+  if(r.type==='boss'){drawPixelRect(bounds.left+31,bounds.top+31,bounds.width-62,3,'#8f3442');drawPixelRect(bounds.left+31,bounds.bottom-34,bounds.width-62,3,'#8f3442');}
+  else if(r.type==='treasure'){drawPixelRect(bounds.left+31,bounds.top+31,bounds.width-62,3,'#d4a84e');drawPixelRect(bounds.left+31,bounds.bottom-34,bounds.width-62,3,'#d4a84e');}
 
-  const nb = getNeighbors(state.currentCoord);
-  const doorColor = r.cleared ? '#2a9d8f' : '#e63946';
-  if (nb.up)    { drawPixelRect(W/2 - 22, 4, 44, 28, '#0b0a0f'); drawPixelRect(W/2 - 18, 8, 36, 6, doorColor); }
-  if (nb.down)  { drawPixelRect(W/2 - 22, H - 32, 44, 28, '#0b0a0f'); drawPixelRect(W/2 - 18, H - 14, 36, 6, doorColor); }
-  if (nb.left)  { drawPixelRect(4, H/2 - 22, 28, 44, '#0b0a0f'); drawPixelRect(8, H/2 - 18, 6, 36, doorColor); }
-  if (nb.right) { drawPixelRect(W - 32, H/2 - 22, 28, 44, '#0b0a0f'); drawPixelRect(W - 14, H/2 - 18, 6, 36, doorColor); }
+  const nb=getNeighbors(state.currentCoord),doorColor=r.cleared?'#2a9d8f':'#e63946';
+  if(nb.up){drawPixelRect(W/2-24,bounds.top-2,48,34,'#0b0a0f');drawPixelRect(W/2-16,bounds.top+8,32,6,doorColor);}
+  if(nb.down){drawPixelRect(W/2-24,bounds.bottom-32,48,34,'#0b0a0f');drawPixelRect(W/2-16,bounds.bottom-14,32,6,doorColor);}
+  if(nb.left){drawPixelRect(bounds.left-2,H/2-24,34,48,'#0b0a0f');drawPixelRect(bounds.left+8,H/2-16,6,32,doorColor);}
+  if(nb.right){drawPixelRect(bounds.right-32,H/2-24,34,48,'#0b0a0f');drawPixelRect(bounds.right-14,H/2-16,6,32,doorColor);}
 
   const flicker = Math.sin(Date.now() * 0.015) * 3;
-  [[44, 44], [W - 44, 44], [44, H - 44], [W - 44, H - 44]].forEach(([tx, ty]) => {
+  [[bounds.left+38,bounds.top+38],[bounds.right-38,bounds.top+38],[bounds.left+38,bounds.bottom-38],[bounds.right-38,bounds.bottom-38]].forEach(([tx, ty]) => {
     ctx.fillStyle = 'rgba(255, 160, 40, 0.12)';
     ctx.beginPath();
     ctx.arc(tx, ty, 28 + flicker, 0, Math.PI * 2);
