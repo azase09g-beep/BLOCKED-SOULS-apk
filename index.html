@@ -560,17 +560,20 @@ function makeDecorSprite(b,biome,kind) {
     else if(kind===2){g.fillStyle=shadow;g.fillRect(5,6,15,13);g.fillRect(8,17,9,5);g.fillStyle="#c9c0b3";g.fillRect(6,6,13,11);g.fillRect(8,17,9,4);g.fillStyle="#211a29";g.fillRect(8,10,3,4);g.fillRect(14,10,3,4);g.fillRect(11,15,3,3);g.fillStyle="#fff0d3";g.fillRect(7,7,3,2);}
     else if(kind===3){g.fillStyle=shadow;g.fillRect(4,17,17,5);g.fillRect(6,10,5,10);g.fillRect(12,5,6,15);g.fillRect(18,12,3,8);g.fillStyle=mid;g.fillRect(7,11,3,8);g.fillRect(13,6,4,13);g.fillRect(18,13,2,6);g.fillStyle=hi;g.fillRect(14,7,2,7);g.fillRect(8,12,1,4);}
     else if(kind===4){g.fillStyle=shadow;g.fillRect(5,15,14,7);g.fillRect(8,10,8,6);g.fillStyle=b.wallTop;g.fillRect(7,14,10,6);g.fillRect(9,19,6,3);g.fillStyle=b.torch;g.fillRect(10,5,5,9);g.fillRect(8,9,3,5);g.fillRect(14,8,3,5);g.fillStyle="#ffe39a";g.fillRect(11,7,2,5);}
-    else{g.fillStyle=shadow;g.fillRect(5,3,14,20);g.fillStyle=b.wallTop;g.fillRect(7,4,10,17);g.fillStyle=b.wall;g.fillRect(8,6,8,13);g.fillStyle=hi;g.fillRect(11,7,2,4);g.fillRect(9,11,7,2);g.fillRect(13,13,2,4);g.fillStyle="#17101f";g.fillRect(4,21,16,2);}
+    else if(kind===5){g.fillStyle=shadow;g.fillRect(5,3,14,20);g.fillStyle=b.wallTop;g.fillRect(7,4,10,17);g.fillStyle=b.wall;g.fillRect(8,6,8,13);g.fillStyle=hi;g.fillRect(11,7,2,4);g.fillRect(9,11,7,2);g.fillRect(13,13,2,4);g.fillStyle="#17101f";g.fillRect(4,21,16,2);}
+    else if(kind===6){g.fillStyle=shadow;g.fillRect(3,18,18,4);g.fillStyle=b.wallTop;g.fillRect(5,5,14,14);g.fillStyle=b.accent;g.fillRect(8,8,8,8);g.fillStyle='#f2d7ff';g.fillRect(10,10,4,4);}
+    else{g.fillStyle=shadow;g.fillRect(3,19,18,3);g.fillStyle=b.torch;g.fillRect(10,3,4,17);g.fillRect(5,8,14,4);g.fillStyle='#fff0cf';g.fillRect(11,6,2,4);}
   });
 }
-const DECOR_SPRITES=BIOMES.map((b,i)=>Array.from({length:6},(_,k)=>makeDecorSprite(b,i,k)));
-const PROP_SPRITES=BIOMES.map((b,biome)=>Array.from({length:4},(_,kind)=>makePixelSprite(20,20,g=>{
+const DECOR_SPRITES=BIOMES.map((b,i)=>Array.from({length:8},(_,k)=>makeDecorSprite(b,i,k)));
+const PROP_SPRITES=BIOMES.map((b,biome)=>Array.from({length:6},(_,kind)=>makePixelSprite(20,20,g=>{
   g.fillStyle="#09070e";g.fillRect(2,5,16,13);g.fillStyle=b.wall;g.fillRect(3,4,14,13);g.fillStyle=b.wallTop;
   if(kind===0){g.fillRect(5,3,10,13);g.fillRect(3,7,14,8);g.fillStyle=shadeColor(b.wallTop,20);g.fillRect(6,4,5,3);}
   else if(kind===1){g.fillRect(4,8,12,8);g.fillRect(7,4,7,7);g.fillStyle=b.accent;g.fillRect(8,3,5,4);}
   else if(kind===2){g.fillRect(4,5,12,11);g.fillRect(2,9,16,6);g.fillStyle=b.accent;g.fillRect(8,6,4,6);}
   else{g.fillRect(5,3,10,14);g.fillStyle=b.accent;g.fillRect(8,6,4,7);g.fillStyle="#15101f";g.fillRect(6,15,8,2);}
   g.fillStyle=shadeColor(b.wall,-20);g.fillRect(3,16,14,2);
+  if(kind===4){g.fillStyle=b.torch;g.fillRect(5,5,10,2);g.fillRect(8,7,4,8);g.fillStyle='#fff0cf';g.fillRect(9,8,2,3);}else if(kind===5){g.fillStyle=b.accent;g.fillRect(4,5,12,2);g.fillRect(7,7,2,8);g.fillRect(12,7,2,8);g.fillStyle='#09070e';g.fillRect(9,9,3,3);}
 })));
 
 function makePlayerFrame(step) {
@@ -837,7 +840,7 @@ const BASE_ENEMY_NAMES = [
   'Gloom Bat', 'Fungal Brute', 'Ember Skull', 'Crypt Wraith', 'Abyssal Eye',
   'Stone Golem', 'Mycelium Pod', 'Hell Hound', 'Tomb Knight', 'Shadow Leech'
 ];
-for (let i = 0; i < 57; i++) {
+for (let i = 0; i < 75; i++) {
   const bIdx = i % BIOMES.length;
   MONSTER_TYPES.push({
     id: i + 1,
@@ -1801,7 +1804,7 @@ document.getElementById('btnBestiary').onclick = () => {
   const modal = document.getElementById('modal');
   const content = document.getElementById('modalContent');
   content.style.display='';
-  document.getElementById('modalTitle').textContent = TEXT[lang].bestiary + (lang === 'ru' ? ' (57 МОНСТРОВ / 45 БОССОВ)' : ' (57 MONSTERS / 45 BOSSES)');
+  document.getElementById('modalTitle').textContent = TEXT[lang].bestiary + (lang === 'ru' ? ' (75 МОНСТРОВ / 45 БОССОВ)' : ' (75 MONSTERS / 45 BOSSES)');
   content.innerHTML = '';
   BOSS_TYPES.forEach(b => {
     const card = document.createElement('div');
