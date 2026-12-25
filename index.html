@@ -30,6 +30,7 @@
   canvas {
     image-rendering: pixelated;
     image-rendering: crisp-edges;
+    -ms-interpolation-mode: nearest-neighbor;
     background: #14121d;
     box-shadow: 0 0 30px rgba(0,0,0,0.9);
   }
@@ -223,7 +224,7 @@
   #modal { background:#110d1b;border:4px solid #9271a5; }
   .card { display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;padding:8px;border:2px solid #554460;background:#191324; }
   .card .card-visual { width:48px;height:48px;display:grid;place-items:center;background:#0d0a14;border:2px solid #40334f; }
-  .sprite-icon { width:36px;height:36px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges; }
+  .sprite-icon { width:24px;height:24px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges; }
   .card .card-copy { min-width:0; }
   .card-title { font-size:12px;letter-spacing:.4px;text-shadow:1px 1px #08060d; }
   #shopOverlay button { display:flex;align-items:center;gap:6px;min-height:42px; }
@@ -300,8 +301,9 @@ canvas.height = H;
 
 function resizeCanvas() {
   const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
-  canvas.style.width = Math.floor(W * scale) + 'px';
-  canvas.style.height = Math.floor(H * scale) + 'px';
+  canvas.style.width = Math.round(W * scale) + 'px';
+  canvas.style.height = Math.round(H * scale) + 'px';
+  canvas.style.imageRendering = 'pixelated';
 }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
@@ -1313,13 +1315,15 @@ function drawRoomFloorMotif(r,b) {
   }
 }
 function draw() {
+  // Reassert nearest-neighbour sampling before every frame (some mobile browsers reset it after context changes).
+  ctx.imageSmoothingEnabled = false;
   const r = state.rooms[state.currentCoord];
   const b = BIOMES[r.biomeIdx];
 
   const tile=32,floorSet=FLOOR_TEXTURES[r.biomeIdx];
   for(let y=0;y<H;y+=tile)for(let x=0;x<W;x+=tile){const variant=(Math.floor(x/tile)*3+Math.floor(y/tile)*5+r.roomSeed)%floorSet.length;ctx.drawImage(floorSet[variant],x,y,tile,tile);}
   drawRoomFloorMotif(r,b);
-  r.decor.forEach(d=>{const sprite=DECOR_SPRITES[r.biomeIdx][d.kind%DECOR_SPRITES[r.biomeIdx].length];ctx.drawImage(sprite,Math.round(d.x-12),Math.round(d.y-12),24,24);});
+  r.decor.forEach(d=>{const sprite=DECOR_SPRITES[r.biomeIdx][d.kind%DECOR_SPRITES[r.biomeIdx].length];ctx.drawImage(sprite,Math.round(d.x-24),Math.round(d.y-24),48,48);});
   const walls=WALL_TEXTURES[r.biomeIdx];drawTiledWall(0,0,W,32,walls,r.roomSeed);drawTiledWall(0,H-32,W,32,walls,r.roomSeed+1);drawTiledWall(0,0,32,H,walls,r.roomSeed+2);drawTiledWall(W-32,0,32,H,walls,r.roomSeed+1);
   drawPixelRect(30,30,W-60,3,b.wallTop);drawPixelRect(30,H-33,W-60,3,b.wallTop);
   if(r.type==='boss'){drawPixelRect(31,31,W-62,3,'#8f3442');drawPixelRect(31,H-34,W-62,3,'#8f3442');}
@@ -1354,10 +1358,10 @@ function draw() {
   }
   if(r.itemDrop&&!r.itemDrop.picked){
     const item=RELIC_CATALOG.find(x=>x.id===r.itemDrop.id);
-    if(item){const pulse=Math.floor(Date.now()/160)%2;drawPixelRect(r.itemDrop.x-18,r.itemDrop.y+12,36,4,'#08060d');ctx.drawImage(relicSprite(item),Math.round(r.itemDrop.x-16),Math.round(r.itemDrop.y-18-pulse),32,32);drawPixelRect(r.itemDrop.x-2,r.itemDrop.y-24-pulse,4,3,'#fff0cf');}
+    if(item){const pulse=Math.floor(Date.now()/160)%2;drawPixelRect(r.itemDrop.x-18,r.itemDrop.y+12,36,4,'#08060d');ctx.drawImage(relicSprite(item),Math.round(r.itemDrop.x-24),Math.round(r.itemDrop.y-24-pulse),48,48);drawPixelRect(r.itemDrop.x-2,r.itemDrop.y-24-pulse,4,3,'#fff0cf');}
   }
 
-  r.props.forEach(pr=>{const sprite=PROP_SPRITES[r.biomeIdx][pr.kind%PROP_SPRITES[r.biomeIdx].length];ctx.drawImage(sprite,Math.round(pr.x-16),Math.round(pr.y-16),32,32);});
+  r.props.forEach(pr=>{const sprite=PROP_SPRITES[r.biomeIdx][pr.kind%PROP_SPRITES[r.biomeIdx].length];ctx.drawImage(sprite,Math.round(pr.x-20),Math.round(pr.y-20),40,40);});
 
   state.pickups.forEach(pk => {
     drawPixelRect(pk.x - 4, pk.y - 4, 8, 8, pk.kind === 'coin' ? '#ffd166' : '#ef476f');
@@ -1373,7 +1377,7 @@ function draw() {
   });
 
   r.enemies.forEach(en=>{
-    const sz=en.isBoss?64:40,bob=Math.round(Math.sin(Date.now()*.01+en.id)*2),actorFrame=Math.floor(Date.now()/(en.isBoss?210:300))%2;
+    const sz=en.isBoss?64:48,bob=Math.round(Math.sin(Date.now()*.01+en.id)*2),actorFrame=Math.floor(Date.now()/(en.isBoss?210:300))%2;
     const sprite=creatureSprite(en,actorFrame);ctx.drawImage(sprite,Math.round(en.x-sz/2),Math.round(en.y-sz/2+bob),sz,sz);
     if (en.hurtFlash > 0) {
       const hx = Math.round(en.x - sz / 2), hy = Math.round(en.y - sz / 2 + bob);
@@ -1396,9 +1400,9 @@ function draw() {
     if (p.facing < 0) {
       ctx.translate(Math.round(p.x), 0);
       ctx.scale(-1, 1);
-      ctx.drawImage(playerSprite, -8, Math.round(p.y - 10 + walkBob), 16, 20);
+      ctx.drawImage(playerSprite, -16, Math.round(p.y - 20 + walkBob), 32, 40);
     } else {
-      ctx.drawImage(playerSprite, Math.round(p.x - 8), Math.round(p.y - 10 + walkBob), 16, 20);
+      ctx.drawImage(playerSprite, Math.round(p.x - 16), Math.round(p.y - 20 + walkBob), 32, 40);
     }
     ctx.restore();
     if (p.hurtFlash > 0) {
