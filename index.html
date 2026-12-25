@@ -1042,71 +1042,25 @@ function getNeighbors(key) {
 }
 
 function openMap(){
-  gamePaused=true;
-  stopMusic();
-  const modal=document.getElementById("modal");
-  const content=document.getElementById("modalContent");
-  document.getElementById("modalTitle").textContent=lang==="ru"?"КАРТА ЭТАЖА":"FLOOR MAP";
-  content.innerHTML="";
-  content.style.display="grid";
-  content.style.gridTemplateColumns="repeat(7,minmax(26px,1fr))";
-  content.style.gap="5px";
-  for(let y=0;y<7;y++){
-    for(let x=0;x<7;x++){
-      const key=x+","+y;
-      const room=state.rooms[key];
-      const cell=document.createElement("div");
-      cell.style.aspectRatio="1";
-      cell.style.display="grid";
-      cell.style.placeItems="center";
-      cell.style.border="3px solid #554365";
-      cell.style.background="#100d18";
-      cell.style.color="#eee0ff";
-      cell.style.fontWeight="bold";
-      cell.textContent="";
-      if(room&&room.visited){
-        cell.style.background=key===state.currentCoord?"#ffd27a":room.type==="boss"?"#8e2639":room.type==="shop"?"#80652c":room.type==="treasure"?"#236f68":"#4d425f";
-        cell.textContent=key===state.currentCoord?"●":room.type==="boss"?"B":room.type==="shop"?"$":room.type==="treasure"?"T":room.type==="secret"?"?":room.type==="rest"?"+":"·";
-      }
-      content.appendChild(cell);
+  gamePaused=true;stopMusic();
+  const modal=document.getElementById('modal'),content=document.getElementById('modalContent');
+  const current=state.rooms[state.currentCoord];
+  document.getElementById('modalTitle').textContent=(lang==='ru'?'КАРТА ЭТАЖА ':'FLOOR MAP ')+state.floor;
+  content.innerHTML='';content.style.display='flex';content.style.flexDirection='column';content.style.alignItems='center';content.style.gap='10px';
+  const grid=document.createElement('div');grid.style.display='grid';grid.style.gridTemplateColumns='repeat(7,42px)';grid.style.gridTemplateRows='repeat(7,42px)';grid.style.gap='0';grid.style.padding='8px';grid.style.background='#090711';grid.style.border='4px solid #72578a';grid.style.boxShadow='4px 4px 0 #08060d';
+  for(let y=0;y<7;y++)for(let x=0;x<7;x++){
+    const key=x+','+y,room=state.rooms[key],cell=document.createElement('div');cell.style.position='relative';cell.style.width='42px';cell.style.height='42px';cell.style.display='grid';cell.style.placeItems='center';
+    if(room&&room.visited){
+      const links=Object.entries(getNeighbors(key)).filter(([dir,k])=>k&&state.rooms[k].visited);
+      links.forEach(([dir])=>{const line=document.createElement('div');line.style.position='absolute';line.style.background='#665477';line.style.zIndex='1';if(dir==='up'||dir==='down'){line.style.width='6px';line.style.height='13px';line.style.left='18px';line.style[dir==='up'?'top':'bottom']='0';}else{line.style.height='6px';line.style.width='13px';line.style.top='18px';line.style[dir==='left'?'left':'right']='0';}cell.appendChild(line);});
+      const node=document.createElement('div');node.style.position='relative';node.style.zIndex='2';node.style.width='25px';node.style.height='25px';node.style.display='grid';node.style.placeItems='center';node.style.border='3px solid #c5b4d4';node.style.background=key===state.currentCoord?'#ffd27a':room.type==='boss'?'#8e2639':room.type==='shop'?'#80652c':room.type==='treasure'?'#236f68':room.type==='secret'?'#68408d':'#4d425f';node.style.color=key===state.currentCoord?'#24152b':'#f2e9fa';node.style.fontSize='12px';node.style.fontWeight='900';node.textContent=key===state.currentCoord?'●':room.type==='boss'?'B':room.type==='shop'?'$':room.type==='treasure'?'T':room.type==='secret'?'?':room.type==='rest'?'+':'·';cell.appendChild(node);
     }
+    grid.appendChild(cell);
   }
-  modal.style.display="flex";
+  const legend=document.createElement('div');legend.style.display='flex';legend.style.flexWrap='wrap';legend.style.justifyContent='center';legend.style.gap='8px';legend.style.color='#d9c9e8';legend.style.fontSize='11px';legend.textContent=lang==='ru'?'● ВЫ ЗДЕСЬ  B БОСС  $ МАГАЗИН  T СОКРОВИЩА  ? ТАЙНАЯ':'● YOU  B BOSS  $ SHOP  T TREASURE  ? SECRET';
+  const floorLabel=document.createElement('div');floorLabel.style.color='#e9c46a';floorLabel.style.fontSize='11px';floorLabel.style.fontWeight='900';floorLabel.textContent=TEXT[lang].biomeNames[current.biomeIdx];
+  content.appendChild(grid);content.appendChild(legend);content.appendChild(floorLabel);modal.style.display='flex';
 }
-function renderPassiveHUD(){
-  const list=document.getElementById('passiveHudItems');
-  const title=document.getElementById('passiveHudTitle');
-  const count=document.getElementById('passiveHudCount');
-  if(!list||!state.player)return;
-  const owned=state.player.relics
-    .map(id=>RELIC_CATALOG.find(item=>item.id===id))
-    .filter(Boolean);
-  title.textContent=lang==='ru'?'ПАССИВНЫЕ':'PASSIVES';
-  count.textContent=String(owned.length);
-  list.innerHTML='';
-  if(owned.length===0){
-    const empty=document.createElement('div');
-    empty.className='passive-empty';
-    empty.textContent=lang==='ru'?'ПОКА ПУСТО':'NOT FOUND YET';
-    list.appendChild(empty);
-    return;
-  }
-  owned.forEach(item=>{
-    const slot=document.createElement('div');
-    slot.className='passive-slot';
-    slot.title=item.name+' — '+(lang==='ru'?item.descRu:item.descEn);
-    slot.setAttribute('aria-label',slot.title);
-    const icon=document.createElement('img');
-    icon.src=relicSprite(item).toDataURL();
-    icon.alt=item.name;
-    const label=document.createElement('span');
-    label.textContent=item.name;
-    slot.appendChild(icon);
-    slot.appendChild(label);
-    list.appendChild(slot);
-  });
-}
-
 function renderMinimap() {
   const mm = document.getElementById('minimap');
   mm.innerHTML = '';
@@ -1847,7 +1801,7 @@ document.getElementById('btnBestiary').onclick = () => {
   const modal = document.getElementById('modal');
   const content = document.getElementById('modalContent');
   content.style.display='';
-  document.getElementById('modalTitle').textContent = TEXT[lang].bestiary + (lang === 'ru' ? ' (57 МОНСТРОВ / 30 БОССОВ)' : ' (57 MONSTERS / 30 BOSSES)');
+  document.getElementById('modalTitle').textContent = TEXT[lang].bestiary + (lang === 'ru' ? ' (57 МОНСТРОВ / 45 БОССОВ)' : ' (57 MONSTERS / 45 BOSSES)');
   content.innerHTML = '';
   BOSS_TYPES.forEach(b => {
     const card = document.createElement('div');
