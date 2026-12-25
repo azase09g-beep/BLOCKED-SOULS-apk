@@ -875,7 +875,7 @@ function openInventory(initialTab='inventory'){
     document.getElementById('modalTitle').textContent=tab==='craft'?(lang==='ru'?'МАСТЕРСКАЯ КРАФТА':'CRAFTING WORKSHOP'):(lang==='ru'?'ИНВЕНТАРЬ':'INVENTORY');
     content.innerHTML='';content.style.display='block';content.style.gridTemplateColumns='none';content.style.overflow='visible';
     const tabs=document.createElement('div');tabs.className='inventory-tabs';
-    [['inventory',lang==='ru'?'▣ ИНВЕНТАРЬ':'▣ INVENTORY'],['craft',lang==='ru'?'⚒ КРАФТ':'⚒ CRAFT']].forEach(([id,label])=>{
+    [['inventory',lang==='ru'?'ИНВЕНТАРЬ':'INVENTORY'],['craft',lang==='ru'?'КРАФТ':'CRAFT']].forEach(([id,label])=>{
       const button=document.createElement('button');button.className='inventory-tab'+(tab===id?' active':'');button.textContent=label;
       button.onclick=()=>{tab=id;renderInventoryPanel();};tabs.appendChild(button);
     });
@@ -933,7 +933,7 @@ function openInventory(initialTab='inventory'){
         const recipe=document.createElement('div');recipe.className='inventory-recipe';recipe.textContent=(lang==='ru'?'РЕЦЕПТ: ':'RECIPE: ')+Object.entries(item.recipe).map(([id,n])=>materialName(id)+' ×'+n).join(' + ');
         const action=document.createElement('button');action.className='pixel-action';
         if(owned){action.textContent=equippedNow?(lang==='ru'?'ЭКИПИРОВАНО':'EQUIPPED'):(lang==='ru'?'УЖЕ СОЗДАН':'ALREADY CRAFTED');action.disabled=true;}
-        else{action.textContent=lang==='ru'?'СОЗДАТЬ':'CRAFT';action.disabled=!canCraft;action.onclick=()=>{if(craftActiveItem(item.id)){playSfx('pickup');renderInventoryPanel();}else{showBanner(lang==='ru'?'НЕ ХВАТАЕТ МАТЕРИАЛОВ':'NOT ENOUGH MATERIALS');}};}
+        else{action.textContent=lang==='ru'?'СОЗДАТЬ':'CRAFT';action.disabled=!canCraft;action.onclick=()=>{if(craftActiveItem(item.id)){renderInventoryPanel();}else{showBanner(lang==='ru'?'НЕ ХВАТАЕТ МАТЕРИАЛОВ':'NOT ENOUGH MATERIALS');}};}
         copy.appendChild(title);copy.appendChild(desc);copy.appendChild(recipe);copy.appendChild(action);card.appendChild(visual);card.appendChild(copy);craftGrid.appendChild(card);
       });
       content.appendChild(craftGrid);
