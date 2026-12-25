@@ -327,30 +327,50 @@ const FLOOR_TEXTURES = BIOMES.map((b, biome) => {
     if (biome === 4) { g.fillStyle = b.accent; g.fillRect(7, 7, 2, 2); }
   }));
 });
-const PLAYER_SPRITE = makePixelSprite(16, 20, g => {
-  g.fillStyle = '#171326'; g.fillRect(3, 1, 10, 18);
-  g.fillStyle = '#3d348b'; g.fillRect(2, 5, 12, 11);
-  g.fillStyle = '#f4a261'; g.fillRect(4, 2, 8, 7);
-  g.fillStyle = '#fff1d0'; g.fillRect(5, 4, 2, 2); g.fillRect(10, 4, 2, 2);
-  g.fillStyle = '#211a35'; g.fillRect(6, 7, 4, 1);
-  g.fillStyle = '#252044'; g.fillRect(3, 16, 4, 3); g.fillRect(9, 16, 4, 3);
-  g.fillStyle = '#f4a261'; g.fillRect(1, 8, 2, 5); g.fillRect(13, 8, 2, 5);
-});
+function makePlayerFrame(step) {
+  return makePixelSprite(16, 20, g => {
+    g.fillStyle = '#171326'; g.fillRect(3, 1, 10, 18);
+    g.fillStyle = '#3d348b'; g.fillRect(2, 5, 12, 11);
+    g.fillStyle = '#f4a261'; g.fillRect(4, 2, 8, 7);
+    g.fillStyle = '#fff1d0'; g.fillRect(5, 4, 2, 2); g.fillRect(10, 4, 2, 2);
+    g.fillStyle = '#211a35'; g.fillRect(6, 7, 4, 1);
+    g.fillStyle = '#252044';
+    if (step === 0) { g.fillRect(3, 16, 4, 3); g.fillRect(9, 16, 4, 3); }
+    if (step === 1) { g.fillRect(2, 15, 4, 4); g.fillRect(10, 17, 4, 2); }
+    if (step === 2) { g.fillRect(3, 17, 4, 2); g.fillRect(9, 15, 4, 4); }
+    if (step === 3) { g.fillRect(2, 17, 4, 2); g.fillRect(10, 15, 4, 4); }
+    g.fillStyle = '#f4a261';
+    g.fillRect(step % 2 ? 1 : 2, 8, 2, 5);
+    g.fillRect(step % 2 ? 13 : 12, 8, 2, 5);
+  });
+}
+const PLAYER_SPRITES = [0, 1, 2, 3].map(makePlayerFrame);
 const ACTOR_SPRITES = new Map();
-function actorSprite(color, boss) {
-  const key = color + ':' + boss;
+function actorSprite(color, boss, frame = 0) {
+  const key = color + ':' + boss + ':' + frame;
   if (ACTOR_SPRITES.has(key)) return ACTOR_SPRITES.get(key);
   const size = boss ? 24 : 16;
   const sprite = makePixelSprite(size, size, g => {
-    g.fillStyle = '#09070e'; g.fillRect(2, 2, size - 4, size - 3);
-    g.fillStyle = color; g.fillRect(3, 3, size - 6, size - 7);
+    const bob = frame ? 1 : 0;
+    g.fillStyle = '#09070e'; g.fillRect(2, 2 + bob, size - 4, size - 3 - bob);
+    g.fillStyle = color; g.fillRect(3, 3 + bob, size - 6, size - 7 - bob);
     g.fillStyle = '#fff1d0';
-    const eyeY = boss ? 8 : 6;
+    const eyeY = (boss ? 8 : 6) + bob;
     g.fillRect(boss ? 6 : 5, eyeY, 3, 3);
     g.fillRect(boss ? 15 : 10, eyeY, 3, 3);
-    g.fillStyle = '#17101e'; g.fillRect(boss ? 7 : 6, eyeY + 1, 1, 2); g.fillRect(boss ? 16 : 11, eyeY + 1, 1, 2);
-    g.fillStyle = '#09070e'; g.fillRect(boss ? 9 : 7, boss ? 16 : 11, boss ? 6 : 3, 2);
-    g.fillStyle = color; g.fillRect(1, size - 4, 4, 3); g.fillRect(size - 5, size - 4, 4, 3);
+    g.fillStyle = '#17101e';
+    g.fillRect(boss ? 7 : 6, eyeY + 1, 1, 2);
+    g.fillRect(boss ? 16 : 11, eyeY + 1, 1, 2);
+    g.fillStyle = '#09070e';
+    g.fillRect(boss ? 9 : 7, (boss ? 16 : 11) + bob, boss ? 6 : 3, frame ? 3 : 2);
+    g.fillStyle = color;
+    if (frame) {
+      g.fillRect(0, size - 5, 5, 3);
+      g.fillRect(size - 5, size - 3, 5, 2);
+    } else {
+      g.fillRect(1, size - 4, 4, 3);
+      g.fillRect(size - 5, size - 4, 4, 3);
+    }
   });
   ACTOR_SPRITES.set(key, sprite);
   return sprite;
@@ -791,6 +811,7 @@ function update(dt) {
   if (moveStick.active) { mx = moveStick.dx; my = moveStick.dy; }
 
   const mLen = Math.hypot(mx, my);
+  p.moving = mLen > 0.05;
   if (mLen > 0.05) {
     const norm = mLen > 1 ? 1 / mLen : 1;
     p.x += mx * norm * p.speed * dt;
@@ -1098,7 +1119,8 @@ function draw() {
   r.enemies.forEach(en => {
     const sz = en.isBoss ? 48 : 32;
     const bob = Math.round(Math.sin(Date.now() * 0.01 + en.id) * 2);
-    const sprite = actorSprite(en.color, !!en.isBoss);
+    const actorFrame = Math.floor(Date.now() / (en.isBoss ? 260 : 340)) % 2;
+    const sprite = actorSprite(en.color, !!en.isBoss, actorFrame);
     ctx.drawImage(sprite, Math.round(en.x - sz/2), Math.round(en.y - sz/2 + bob), sz, sz);
     if (en.isBoss) {
       drawPixelRect(en.x - 24, en.y - 28, 48, 5, '#000');
@@ -1108,14 +1130,16 @@ function draw() {
 
   const p = state.player;
   if (!(p.invuln > 0 && Math.floor(p.invuln * 20) % 2 === 0)) {
-    const walkBob = Math.round(Math.sin(p.anim) * 2);
+    const playerFrame = p.moving ? Math.floor(p.anim / 2) % PLAYER_SPRITES.length : 0;
+    const playerSprite = PLAYER_SPRITES[playerFrame];
+    const walkBob = p.moving ? (playerFrame % 2) : 0;
     ctx.save();
     if (p.facing < 0) {
       ctx.translate(Math.round(p.x), 0);
       ctx.scale(-1, 1);
-      ctx.drawImage(PLAYER_SPRITE, -8, Math.round(p.y - 10 + walkBob), 16, 20);
+      ctx.drawImage(playerSprite, -8, Math.round(p.y - 10 + walkBob), 16, 20);
     } else {
-      ctx.drawImage(PLAYER_SPRITE, Math.round(p.x - 8), Math.round(p.y - 10 + walkBob), 16, 20);
+      ctx.drawImage(playerSprite, Math.round(p.x - 8), Math.round(p.y - 10 + walkBob), 16, 20);
     }
     ctx.restore();
   }
