@@ -867,7 +867,7 @@ function useActiveItem(){
 }
 function openInventory(initialTab='inventory'){
   gamePaused=true;stopMusic();
-  modalReturnToMenu=!gameStarted;settingsReturnToMenu=false;
+  modalReturnToMenu=!gameStarted||document.getElementById('mainMenu').style.display!=='none';settingsReturnToMenu=false;
   document.getElementById('mainMenu').style.display='none';
   const modal=document.getElementById('modal'),content=document.getElementById('modalContent');
   let tab=initialTab==='craft'?'craft':'inventory';
