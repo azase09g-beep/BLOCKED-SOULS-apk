@@ -1576,13 +1576,7 @@ function draw() {
   if(nb.right){drawPixelRect(bounds.right-32,H/2-24,34,48,'#0b0a0f');drawPixelRect(bounds.right-14,H/2-16,6,32,doorColor);}
 
   const flicker = Math.sin(Date.now() * 0.015) * 3;
-  [[bounds.left+38,bounds.top+38],[bounds.right-38,bounds.top+38],[bounds.left+38,bounds.bottom-38],[bounds.right-38,bounds.bottom-38]].forEach(([tx, ty]) => {
-    ctx.fillStyle = 'rgba(255, 160, 40, 0.12)';
-    ctx.beginPath();
-    ctx.arc(tx, ty, 28 + flicker, 0, Math.PI * 2);
-    ctx.fill();
-    drawPixelRect(tx - 3, ty - 5, 6, 10, b.torch);
-  });
+  [[bounds.left+38,bounds.top+38],[bounds.right-38,bounds.top+38],[bounds.left+38,bounds.bottom-38],[bounds.right-38,bounds.bottom-38]].forEach(([tx,ty])=>{const glow=16+Math.round(flicker);drawPixelRect(tx-glow,ty-glow,glow*2,glow*2,'#302019');drawPixelRect(tx-glow+5,ty-glow+5,glow*2-10,glow*2-10,'#50301b');drawPixelRect(tx-5,ty-9,10,18,b.torch);drawPixelRect(tx-2,ty-6,4,8,'#fff0bd');});
 
   if (r.trapdoor) {
     drawPixelRect(W/2 - 18, H/2 - 18, 36, 36, '#050408');
