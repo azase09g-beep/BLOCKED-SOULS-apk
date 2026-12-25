@@ -260,6 +260,36 @@
   }
   .passive-slot:active img{transform:translateY(1px)}
   #relicsDisplay{display:none}
+
+  #minimap{grid-template-columns:repeat(7,16px);grid-template-rows:repeat(7,16px);gap:2px;padding:6px;background:#0b0813;border:3px solid #76518f;box-shadow:4px 4px 0 #08060d,inset 0 0 0 2px #24182f}
+  .mm-cell{width:16px;height:16px;border:1px solid #352840}
+  .mm-current{outline:2px solid #ffd27a;outline-offset:-2px;box-shadow:inset 0 0 0 2px #4f2b35}
+  .top-btns{gap:7px}.top-btns button{min-height:34px;padding:6px 10px;background:#21172c;border:3px solid #76518f;box-shadow:3px 3px 0 #08060d,inset 0 0 0 2px #3b2b4c;color:#f4e7d0;font-size:11px;letter-spacing:.4px}
+  .top-btns button:active{background:#49294b;transform:translate(2px,2px);box-shadow:1px 1px 0 #08060d}
+  #btnInventory,#btnCraft{border-color:#c08a5d;color:#f5d39a}
+  #mainMenu{align-items:flex-start;justify-content:center;text-align:left;padding:clamp(12px,3vw,28px) clamp(15px,4vw,48px);gap:9px;background-color:#080711}
+  #mainMenu h1{font-size:clamp(25px,5vw,46px);max-width:min(94%,430px);margin-left:2px}
+  #mainMenu .subtitle{font-size:clamp(8px,1.4vw,11px);letter-spacing:1.3px;margin-left:6px}
+  .menu-buttons{width:min(100%,350px);grid-template-columns:repeat(2,minmax(120px,1fr));gap:8px}
+  .menu-buttons button{min-height:42px;font-size:11px;padding:7px 8px;letter-spacing:.4px;border:3px solid #76518f;background:#21172c;box-shadow:4px 4px 0 #08060d,inset 0 0 0 2px #3c2b4b}
+  .menu-buttons button.primary{min-height:50px;font-size:15px;grid-column:1/-1;border-color:#d5a45f;background:#41213a;color:#ffe0a0}
+  .menu-buttons button:nth-child(2),.menu-buttons button:nth-child(3){border-color:#b47b59}
+  .menu-buttons button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #08060d}
+  #modal{inset:4%;padding:12px;background:#100b19;border:4px solid #8d6a9d;box-shadow:0 0 0 4px #08060d,inset 0 0 0 2px #2b1d37}
+  #modalHeader{border-bottom:3px solid #493252;padding-bottom:10px}#modalTitle{font-size:clamp(13px,2.2vw,18px);letter-spacing:1px;color:#f0ca88;text-shadow:2px 2px #120c19}
+  .inventory-tabs{display:flex;gap:8px;margin:0 0 12px;position:sticky;top:0;z-index:3;padding:6px;background:#100b19;border-bottom:2px solid #453052}
+  .inventory-tab{flex:1;min-height:40px;border:3px solid #62456f;background:#20172c;color:#d4c2df;font-size:12px}
+  .inventory-tab.active{border-color:#d5a45f;background:#48263d;color:#ffe0a0;box-shadow:inset 0 0 0 2px #81513d}
+  .inventory-summary{border:3px solid #6d527e;background:#191225;padding:10px}
+  .resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;margin-top:8px}
+  .resource-chip,.relic-chip{display:flex;align-items:center;gap:7px;min-height:36px;padding:5px 7px;background:#0e0a15;border:2px solid #403047;color:#e8d9ed;font-size:11px}
+  .resource-chip img,.relic-chip img{width:24px;height:24px}.inventory-slots{margin-top:9px;padding-top:8px;border-top:2px solid #47334f;color:#e0bd83;font-size:11px}
+  .inventory-section-title{margin:14px 0 8px;padding:7px 9px;background:#2b1b33;border-left:4px solid #c18b61;color:#f4d5a0;font-size:12px;font-weight:bold;letter-spacing:1px}
+  .inventory-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:9px}.inventory-item-card{min-width:0;background:#191225;border:2px solid #493650;padding:8px}
+  .inventory-description{font-size:11px;color:#d4c8dc;line-height:1.35;margin:4px 0}.inventory-recipe{font-size:10px;color:#cbb4dc;background:#0f0b16;border:1px solid #493650;padding:6px;margin:5px 0;line-height:1.35}
+  .inventory-workshop-note{padding:8px 10px;margin-bottom:10px;background:#27182f;border:2px solid #63456f;color:#e3c1f3;font-size:11px}.inventory-empty{grid-column:1/-1;padding:18px;background:#100c17;border:2px dashed #61466e;color:#b9a8c5;font-size:12px;text-align:center;line-height:1.5}
+  .relic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.pixel-action{width:100%;min-height:34px;margin-top:6px;background:#33203d;border:2px solid #9a6e9d;color:#f4dfbb;font-size:10px}.pixel-action:disabled{opacity:.5}
+  @media(max-width:560px){#mainMenu{padding:10px 12px;gap:6px}.menu-buttons{width:min(100%,320px);gap:6px}.menu-buttons button{min-height:36px;font-size:10px}.menu-buttons button.primary{min-height:44px}.inventory-tabs{gap:5px}.inventory-tab{font-size:10px}.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#modal{inset:3%;padding:8px}}
 </style>
 </head>
 <body>
@@ -282,7 +312,8 @@
         <button id="btnLang">RU / EN</button>
         <button id="btnArchive">ARCHIVE</button>
         <button id="btnBestiary">BESTIARY</button>
-        <button id="btnInventory">INVENTORY / CRAFT</button>
+        <button id="btnInventory">INVENTORY</button>
+        <button id="btnCraft">CRAFT</button>
         <button id="btnRestart">RESTART</button>
       </div>
       <div id="minimap"></div>
@@ -299,6 +330,8 @@
     <div class="subtitle">8-BIT ROGUELIKE • DESCEND INTO THE UNKNOWN</div>
     <div class="menu-buttons">
       <button class="primary" id="menuPlay">ИГРАТЬ</button>
+      <button id="menuInventory">ИНВЕНТАРЬ</button>
+      <button id="menuCraft">КРАФТ</button>
       <button id="menuBestiary">БЕСТИАРИЙ</button>
       <button id="menuArchive">АРХИВ</button>
       <button id="menuSettings">НАСТРОЙКИ</button>
@@ -575,20 +608,41 @@ const PROP_SPRITES=BIOMES.map((b,biome)=>Array.from({length:6},(_,kind)=>makePix
 })));
 
 function makePlayerFrame(step) {
-  return makePixelSprite(16, 20, g => {
-    g.fillStyle = '#171326'; g.fillRect(3, 1, 10, 18);
-    g.fillStyle = '#3d348b'; g.fillRect(2, 5, 12, 11);
-    g.fillStyle = '#f4a261'; g.fillRect(4, 2, 8, 7);
-    g.fillStyle = '#fff1d0'; g.fillRect(5, 4, 2, 2); g.fillRect(10, 4, 2, 2);
-    g.fillStyle = '#211a35'; g.fillRect(6, 7, 4, 1);
-    g.fillStyle = '#252044';
-    if (step === 0) { g.fillRect(3, 16, 4, 3); g.fillRect(9, 16, 4, 3); }
-    if (step === 1) { g.fillRect(2, 15, 4, 4); g.fillRect(10, 17, 4, 2); }
-    if (step === 2) { g.fillRect(3, 17, 4, 2); g.fillRect(9, 15, 4, 4); }
-    if (step === 3) { g.fillRect(2, 17, 4, 2); g.fillRect(10, 15, 4, 4); }
-    g.fillStyle = '#f4a261';
-    g.fillRect(step % 2 ? 1 : 2, 8, 2, 5);
-    g.fillRect(step % 2 ? 13 : 12, 8, 2, 5);
+  return makePixelSprite(24, 28, g => {
+    const bob = step===1 || step===3 ? 1 : 0;
+    g.fillStyle='#090710';g.fillRect(5,7+bob,14,19);
+    g.fillStyle='#24152c';g.fillRect(3,12+bob,18,12);g.fillRect(1,16+bob,5,7);g.fillRect(18,15+bob,5,8);
+    g.fillStyle='#4b2039';g.fillRect(4,13+bob,16,11);g.fillRect(2,17+bob,4,5);g.fillRect(18,16+bob,4,7);
+    g.fillStyle='#812c4d';g.fillRect(7,15+bob,10,8);
+    g.fillStyle='#171021';g.fillRect(10,0,5,3);g.fillRect(8,3,10,3);g.fillRect(6,6,14,7);g.fillRect(8,11,10,4);
+    g.fillStyle='#4c2344';g.fillRect(10,2,6,2);g.fillRect(8,5,10,2);g.fillRect(7,7,12,5);
+    g.fillStyle='#080711';g.fillRect(9,8,8,5);
+    g.fillStyle='#ffcf78';g.fillRect(10,10,2,2);g.fillRect(14,10,2,2);
+    g.fillStyle='#e45c79';g.fillRect(11,12,4,1);
+    g.fillStyle='#e5b66b';g.fillRect(8,6,2,1);g.fillRect(16,6,2,1);g.fillRect(6,12+bob,2,8);g.fillRect(16,12+bob,2,8);g.fillRect(9,20+bob,6,1);g.fillRect(11,16+bob,2,5);
+    g.fillStyle='#30172f';g.fillRect(3,12+bob,5,7);g.fillRect(16,12+bob,5,7);
+    g.fillStyle='#9b3e59';g.fillRect(4,13+bob,3,4);g.fillRect(17,13+bob,3,4);
+    g.fillStyle='#e0b46c';g.fillRect(3,17+bob,3,2);g.fillRect(18,17+bob,3,2);
+    g.fillStyle='#21152d';g.fillRect(8,14+bob,8,7);
+    g.fillStyle='#c18a53';g.fillRect(8,17+bob,8,2);
+    g.fillStyle='#f1d08b';g.fillRect(11,16+bob,2,4);
+    g.fillStyle='#b54d78';g.fillRect(11,18+bob,2,2);
+    g.fillStyle='#32192f';g.fillRect(7,21+bob,10,4);
+    g.fillStyle='#7c2947';g.fillRect(8,22+bob,3,3);g.fillRect(13,22+bob,3,3);
+    g.fillStyle='#d7a65e';g.fillRect(8,24+bob,3,1);g.fillRect(13,24+bob,3,1);
+    g.fillStyle='#100d19';
+    if(step===0){g.fillRect(7,25,4,3);g.fillRect(14,25,4,3);}
+    else if(step===1){g.fillRect(6,25,5,3);g.fillRect(15,24,4,3);}
+    else if(step===2){g.fillRect(7,24,4,3);g.fillRect(14,25,5,3);}
+    else{g.fillRect(6,24,5,3);g.fillRect(15,25,4,3);}
+    g.fillStyle='#b48a58';g.fillRect(7,26,4,1);g.fillRect(15,26,4,1);
+    g.fillStyle='#110e19';g.fillRect(21,9,2,16);
+    g.fillStyle='#9a6c48';g.fillRect(21,10,1,14);g.fillRect(20,12,1,2);
+    g.fillStyle='#302047';g.fillRect(19,6,5,5);
+    g.fillStyle='#b34ee0';g.fillRect(20,5,3,5);
+    g.fillStyle='#f0b7ff';g.fillRect(21,6,1,2);
+    g.fillStyle='#f3ce87';g.fillRect(18,15+bob,2,2);
+    g.fillStyle='#bd56f1';g.fillRect(19,14+bob,2,2);
   });
 }
 const PLAYER_SPRITES = [0, 1, 2, 3].map(makePlayerFrame);
@@ -1048,13 +1102,13 @@ function openMap(){
   const current=state.rooms[state.currentCoord];
   document.getElementById('modalTitle').textContent=(lang==='ru'?'КАРТА ЭТАЖА ':'FLOOR MAP ')+state.floor;
   content.innerHTML='';content.style.display='flex';content.style.flexDirection='column';content.style.alignItems='center';content.style.gap='10px';
-  const grid=document.createElement('div');grid.style.display='grid';grid.style.gridTemplateColumns='repeat(7,42px)';grid.style.gridTemplateRows='repeat(7,42px)';grid.style.gap='0';grid.style.padding='8px';grid.style.background='#090711';grid.style.border='4px solid #72578a';grid.style.boxShadow='4px 4px 0 #08060d';
+  const grid=document.createElement('div');grid.style.display='grid';grid.style.gridTemplateColumns='repeat(7,48px)';grid.style.gridTemplateRows='repeat(7,48px)';grid.style.gap='0';grid.style.padding='8px';grid.style.background='#090711';grid.style.border='4px solid #72578a';grid.style.boxShadow='4px 4px 0 #08060d';
   for(let y=0;y<7;y++)for(let x=0;x<7;x++){
-    const key=x+','+y,room=state.rooms[key],cell=document.createElement('div');cell.style.position='relative';cell.style.width='42px';cell.style.height='42px';cell.style.display='grid';cell.style.placeItems='center';
+    const key=x+','+y,room=state.rooms[key],cell=document.createElement('div');cell.style.position='relative';cell.style.width='48px';cell.style.height='48px';cell.style.display='grid';cell.style.placeItems='center';
     if(room&&room.visited){
       const links=Object.entries(getNeighbors(key)).filter(([dir,k])=>k&&state.rooms[k].visited);
       links.forEach(([dir])=>{const line=document.createElement('div');line.style.position='absolute';line.style.background='#665477';line.style.zIndex='1';if(dir==='up'||dir==='down'){line.style.width='6px';line.style.height='13px';line.style.left='18px';line.style[dir==='up'?'top':'bottom']='0';}else{line.style.height='6px';line.style.width='13px';line.style.top='18px';line.style[dir==='left'?'left':'right']='0';}cell.appendChild(line);});
-      const node=document.createElement('div');node.style.position='relative';node.style.zIndex='2';node.style.width='25px';node.style.height='25px';node.style.display='grid';node.style.placeItems='center';node.style.border='3px solid #c5b4d4';node.style.background=key===state.currentCoord?'#ffd27a':room.type==='boss'?'#8e2639':room.type==='shop'?'#80652c':room.type==='treasure'?'#236f68':room.type==='secret'?'#68408d':'#4d425f';node.style.color=key===state.currentCoord?'#24152b':'#f2e9fa';node.style.fontSize='12px';node.style.fontWeight='900';node.textContent=key===state.currentCoord?'●':room.type==='boss'?'B':room.type==='shop'?'$':room.type==='treasure'?'T':room.type==='secret'?'?':room.type==='rest'?'+':'·';cell.appendChild(node);
+      const node=document.createElement('div');node.style.position='relative';node.style.zIndex='2';node.style.width='29px';node.style.height='29px';node.style.display='grid';node.style.placeItems='center';node.style.border='3px solid #c5b4d4';node.style.background=key===state.currentCoord?'#ffd27a':room.type==='boss'?'#8e2639':room.type==='shop'?'#80652c':room.type==='treasure'?'#236f68':room.type==='secret'?'#68408d':'#4d425f';node.style.color=key===state.currentCoord?'#24152b':'#f2e9fa';node.style.fontSize='12px';node.style.fontWeight='900';node.textContent=key===state.currentCoord?'●':room.type==='boss'?'B':room.type==='shop'?'$':room.type==='treasure'?'T':room.type==='secret'?'?':room.type==='rest'?'+':'·';cell.appendChild(node);
     }
     grid.appendChild(cell);
   }
@@ -1127,7 +1181,8 @@ function updateHUD() {
   renderPassiveHUD();
   const materialSummary=CRAFT_MATERIALS.filter(m=>state.inventory.materials[m.id]>0).map(m=>(lang==='ru'?m.nameRu:m.nameEn)+' '+state.inventory.materials[m.id]).join(' · ');
   document.getElementById('inventoryDisplay').textContent=(lang==='ru'?'РЕСУРСЫ: ':'MATERIALS: ')+(materialSummary||'—');
-  document.getElementById('btnInventory').textContent=lang==='ru'?'ИНВЕНТАРЬ / КРАФТ':'INVENTORY / CRAFT';
+  document.getElementById('btnInventory').textContent=lang==='ru'?'ИНВЕНТАРЬ':'INVENTORY';
+  document.getElementById('btnCraft').textContent=lang==='ru'?'КРАФТ':'CRAFT';
   document.getElementById('btnArchive').textContent = t.archive;
   document.getElementById('btnBestiary').textContent = t.bestiary;
   document.getElementById('btnRestart').textContent = t.restart;
@@ -1684,9 +1739,9 @@ function draw() {
     if (p.facing < 0) {
       ctx.translate(Math.round(p.x), 0);
       ctx.scale(-1, 1);
-      ctx.drawImage(playerSprite, -16, Math.round(p.y - 20 + walkBob), 32, 40);
+      ctx.drawImage(playerSprite, -22, Math.round(p.y - 27 + walkBob), 44, 54);
     } else {
-      ctx.drawImage(playerSprite, Math.round(p.x - 16), Math.round(p.y - 20 + walkBob), 32, 40);
+      ctx.drawImage(playerSprite, Math.round(p.x - 22), Math.round(p.y - 27 + walkBob), 44, 54);
     }
     ctx.restore();
     if (p.hurtFlash > 0) {
@@ -1720,6 +1775,8 @@ function draw() {
 function refreshLanguage(){
   const t=TEXT[lang];document.documentElement.lang=lang;
   document.getElementById('menuPlay').textContent=t.play;
+  document.getElementById('menuInventory').textContent=lang==='ru'?'ИНВЕНТАРЬ':'INVENTORY';
+  document.getElementById('menuCraft').textContent=lang==='ru'?'КРАФТ':'CRAFT';
   document.getElementById('menuBestiary').textContent=t.bestiary;
   document.getElementById('menuArchive').textContent=t.archive;
   document.getElementById('menuSettings').textContent=t.settings;
@@ -1787,9 +1844,12 @@ document.getElementById('btnLang').onclick=toggleLanguage;
 document.getElementById('btnMap').onclick=openMap;
 document.getElementById('btnMenu').onclick=openMainMenu;
 document.getElementById('btnSettings').onclick=openSettings;
-document.getElementById('btnInventory').onclick=openInventory;
+document.getElementById('btnInventory').onclick=()=>openInventory('inventory');
+document.getElementById('btnCraft').onclick=()=>openInventory('craft');
 document.getElementById('activeUseBtn').onclick=useActiveItem;
 document.getElementById('menuPlay').onclick=startGame;
+document.getElementById('menuInventory').onclick=()=>openInventory('inventory');
+document.getElementById('menuCraft').onclick=()=>openInventory('craft');
 document.getElementById('menuSettings').onclick=openSettings;
 document.getElementById('menuLanguage').onclick=toggleLanguage;
 document.getElementById('menuArchive').onclick=()=>{modalReturnToMenu=true;document.getElementById('mainMenu').style.display='none';document.getElementById('btnArchive').click();};
