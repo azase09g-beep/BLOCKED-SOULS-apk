@@ -346,18 +346,45 @@ function makePlayerFrame(step) {
 }
 const PLAYER_SPRITES = [0, 1, 2, 3].map(makePlayerFrame);
 const ACTOR_SPRITES = new Map();
-function actorSprite(color, boss, frame = 0) {
-  const key = color + ':' + boss + ':' + frame;
+function actorSprite(color, boss, frame = 0, variant = 0) {
+  const archetype = Math.abs(variant) % 5;
+  const key = color + ':' + boss + ':' + frame + ':' + archetype;
   if (ACTOR_SPRITES.has(key)) return ACTOR_SPRITES.get(key);
   const size = boss ? 24 : 16;
   const sprite = makePixelSprite(size, size, g => {
     const bob = frame ? 1 : 0;
-    g.fillStyle = '#09070e'; g.fillRect(2, 2 + bob, size - 4, size - 3 - bob);
-    g.fillStyle = color; g.fillRect(3, 3 + bob, size - 6, size - 7 - bob);
+    const inset = archetype === 1 ? 4 : (archetype === 3 ? 2 : 3);
+    g.fillStyle = '#09070e';
+    g.fillRect(inset - 1, 2 + bob, size - (inset - 1) * 2, size - 3 - bob);
+    g.fillStyle = color;
+    if (archetype === 0) {
+      g.fillRect(inset, 3 + bob, size - inset * 2, size - 7 - bob);
+    } else if (archetype === 1) {
+      g.fillRect(inset, 4 + bob, size - inset * 2, size - 8 - bob);
+      g.fillRect(size / 2 - 2, 1 + bob, 4, 4);
+    } else if (archetype === 2) {
+      g.fillRect(inset, 3 + bob, size - inset * 2, size - 7 - bob);
+      g.fillRect(1, size / 2, 4, 4); g.fillRect(size - 5, size / 2, 4, 4);
+    } else if (archetype === 3) {
+      g.fillRect(inset, 5 + bob, size - inset * 2, size - 9 - bob);
+      g.fillRect(2, 2 + bob, 4, 4); g.fillRect(size - 6, 2 + bob, 4, 4);
+    } else {
+      g.fillRect(inset, 3 + bob, size - inset * 2, size - 7 - bob);
+      g.fillRect(size / 2 - 1, 0, 2, size);
+    }
     g.fillStyle = '#fff1d0';
     const eyeY = (boss ? 8 : 6) + bob;
-    g.fillRect(boss ? 6 : 5, eyeY, 3, 3);
-    g.fillRect(boss ? 15 : 10, eyeY, 3, 3);
+    const eyeSize = archetype === 4 ? 2 : 3;
+    if (archetype === 1) {
+      g.fillRect(boss ? 7 : 6, eyeY, eyeSize, eyeSize);
+      g.fillRect(boss ? 14 : 9, eyeY, eyeSize, eyeSize);
+    } else if (archetype === 3) {
+      g.fillRect(boss ? 6 : 5, eyeY - 1, 2, 4);
+      g.fillRect(boss ? 16 : 10, eyeY - 1, 2, 4);
+    } else {
+      g.fillRect(boss ? 6 : 5, eyeY, eyeSize, eyeSize);
+      g.fillRect(boss ? 15 : 10, eyeY, eyeSize, eyeSize);
+    }
     g.fillStyle = '#17101e';
     g.fillRect(boss ? 7 : 6, eyeY + 1, 1, 2);
     g.fillRect(boss ? 16 : 11, eyeY + 1, 1, 2);
@@ -458,6 +485,8 @@ function initGame() {
       invuln: 0,
       anim: 0,
       facing: 1,
+      lastDx: 1,
+      lastDy: 0,
       relics: ['rift_blossom']
     },
     rooms: {},
@@ -736,8 +765,11 @@ function triggerDash() {
   if (p.dashCd <= 0 && !state.gameOver) {
     p.dashCd = 1.1;
     p.invuln = 0.28;
-    p.x += p.facing * 36;
+    const len = Math.hypot(p.lastDx, p.lastDy) || 1;
+    p.x += (p.lastDx / len) * 36;
+    p.y += (p.lastDy / len) * 36;
     p.x = Math.max(44, Math.min(W - 44, p.x));
+    p.y = Math.max(44, Math.min(H - 44, p.y));
     spawnParticles(p.x, p.y, '#9b5de5', 8);
   }
 }
@@ -816,6 +848,8 @@ function update(dt) {
     const norm = mLen > 1 ? 1 / mLen : 1;
     p.x += mx * norm * p.speed * dt;
     p.y += my * norm * p.speed * dt;
+    p.lastDx = mx * norm;
+    p.lastDy = my * norm;
     if (Math.abs(mx) > 0.1) p.facing = mx > 0 ? 1 : -1;
   }
 
@@ -1120,7 +1154,7 @@ function draw() {
     const sz = en.isBoss ? 48 : 32;
     const bob = Math.round(Math.sin(Date.now() * 0.01 + en.id) * 2);
     const actorFrame = Math.floor(Date.now() / (en.isBoss ? 260 : 340)) % 2;
-    const sprite = actorSprite(en.color, !!en.isBoss, actorFrame);
+    const sprite = actorSprite(en.color, !!en.isBoss, actorFrame, en.id);
     ctx.drawImage(sprite, Math.round(en.x - sz/2), Math.round(en.y - sz/2 + bob), sz, sz);
     if (en.isBoss) {
       drawPixelRect(en.x - 24, en.y - 28, 48, 5, '#000');
