@@ -53,7 +53,7 @@
   }
   .hearts { color: #e63946; font-size: 18px; letter-spacing: 2px; font-weight: bold; }
   .stats { font-size: 12px; color: #b8b0c4; margin-top: 3px; }
-  .top-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .top-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; pointer-events:auto; }
   button {
     background: #231d2e;
     color: #f0ead6;
@@ -357,7 +357,7 @@ const TEXT = {
     play:'ИГРАТЬ', settings:'НАСТРОЙКИ', controls:'УПРАВЛЕНИЕ', back:'НАЗАД', menu:'МЕНЮ',
     soundVolume:'ГРОМКОСТЬ ЭФФЕКТОВ', musicVolume:'ГРОМКОСТЬ МУЗЫКИ', stickSize:'РАЗМЕР СТИКОВ',
     sensitivity:'ЧУВСТВИТЕЛЬНОСТЬ', opacity:'ПРОЗРАЧНОСТЬ КНОПОК', vibration:'ВИБРАЦИЯ',
-    reset:'СБРОСИТЬ НАСТРОЙКИ', touchHelp:'Левый стик — движение. Правый стик — направление атаки. Центральная кнопка — рывок.', language:'ЯЗЫК'
+    reset:'СБРОСИТЬ НАСТРОЙКИ', touchHelp:'Левый стик — движение. Правый стик — направление атаки. Центральная кнопка — рывок.', language:'ЯЗЫК', bossTag:'БОСС', hpLabel:'ЗДОРОВЬЕ', ranged:'ДАЛЬНИЙ БОЙ', melee:'БЛИЖНИЙ БОЙ', owned:'УЖЕ ЕСТЬ'
   },
   en: {
     floor: 'FLOOR',
@@ -378,7 +378,7 @@ const TEXT = {
     play:'PLAY', settings:'SETTINGS', controls:'CONTROLS', back:'BACK', menu:'MENU',
     soundVolume:'SOUND EFFECT VOLUME', musicVolume:'MUSIC VOLUME', stickSize:'VIRTUAL STICK SIZE',
     sensitivity:'CONTROL SENSITIVITY', opacity:'BUTTON OPACITY', vibration:'VIBRATION',
-    reset:'RESET SETTINGS', touchHelp:'Left stick — move. Right stick — aim. Centre button — dash.', language:'LANGUAGE'
+    reset:'RESET SETTINGS', touchHelp:'Left stick — move. Right stick — aim. Centre button — dash.', language:'LANGUAGE', bossTag:'BOSS', hpLabel:'HP', ranged:'RANGED', melee:'MELEE', owned:'OWNED'
   }
 };
 
@@ -1417,7 +1417,7 @@ document.getElementById('btnArchive').onclick = () => {
     const card = document.createElement('div');
     card.className = 'card';
     card.style.borderColor = owned ? '#f4a261' : '#3c3347';
-    card.innerHTML = `<div class="card-title" style="color:${item.color}">${item.name} ${owned ? '[OWNED]' : ''}</div><div>${lang === 'ru' ? item.descRu : item.descEn}</div>`;
+    card.innerHTML = `<div class="card-title" style="color:${item.color}">${item.name} ${owned ? '[' + TEXT[lang].owned + ']' : ''}</div><div>${lang === 'ru' ? item.descRu : item.descEn}</div>`;
     content.appendChild(card);
   });
   modal.style.display = 'flex';
@@ -1427,18 +1427,18 @@ document.getElementById('btnBestiary').onclick = () => {
   const modal = document.getElementById('modal');
   const content = document.getElementById('modalContent');
   content.style.display='';
-  document.getElementById('modalTitle').textContent = TEXT[lang].bestiary + ' (57 MONSTERS / 20 BOSSES)';
+  document.getElementById('modalTitle').textContent = TEXT[lang].bestiary + (lang === 'ru' ? ' (57 МОНСТРОВ / 20 БОССОВ)' : ' (57 MONSTERS / 20 BOSSES)');
   content.innerHTML = '';
   BOSS_TYPES.forEach(b => {
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `<div class="card-title" style="color:${b.color}">[BOSS] ${b.name}</div><div>HP: ${b.hp}</div>`;
+    card.innerHTML = `<div class="card-title" style="color:${b.color}">[${TEXT[lang].bossTag}] ${b.name}</div><div>${TEXT[lang].hpLabel}: ${b.hp}</div>`;
     content.appendChild(card);
   });
   MONSTER_TYPES.forEach(m => {
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `<div class="card-title" style="color:${m.color}">${m.name}</div><div>HP: ${m.hp} | ${m.ranged ? 'Ranged' : 'Melee'}</div>`;
+    card.innerHTML = `<div class="card-title" style="color:${m.color}">${m.name}</div><div>${TEXT[lang].hpLabel}: ${m.hp} | ${m.ranged ? TEXT[lang].ranged : TEXT[lang].melee}</div>`;
     content.appendChild(card);
   });
   modal.style.display = 'flex';
