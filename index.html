@@ -483,6 +483,7 @@ function initGame() {
       fireCd: 0,
       dashCd: 0,
       invuln: 0,
+      hurtFlash: 0,
       anim: 0,
       facing: 1,
       lastDx: 1,
@@ -834,6 +835,7 @@ function update(dt) {
   if (p.fireCd > 0) p.fireCd -= dt;
   if (p.dashCd > 0) p.dashCd -= dt;
   if (p.invuln > 0) p.invuln -= dt;
+  if (p.hurtFlash > 0) p.hurtFlash = Math.max(0, p.hurtFlash - dt);
 
   let mx = 0, my = 0;
   if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
@@ -928,6 +930,7 @@ function update(dt) {
       const rad = en.isBoss ? 22 : 13;
       if (Math.hypot(b.x - en.x, b.y - en.y) < rad) {
         en.hp -= b.dmg;
+        en.hurtFlash = 0.14;
         hit = true;
         spawnParticles(b.x, b.y, b.fire ? '#ff9f1c' : '#f4a261', 5);
         if (en.hp <= 0) {
@@ -985,6 +988,7 @@ function update(dt) {
   }
 
   r.enemies.forEach(en => {
+    if (en.hurtFlash > 0) en.hurtFlash = Math.max(0, en.hurtFlash - dt);
     const dx = p.x - en.x;
     const dy = p.y - en.y;
     const d = Math.hypot(dx, dy) || 1;
@@ -1063,6 +1067,7 @@ function damagePlayer(amt) {
   const p = state.player;
   p.hp = Math.max(0, p.hp - amt);
   p.invuln = 0.9;
+  p.hurtFlash = 0.18;
   spawnParticles(p.x, p.y, '#e63946', 10);
   updateHUD();
   if (p.hp <= 0) {
@@ -1156,6 +1161,12 @@ function draw() {
     const actorFrame = Math.floor(Date.now() / (en.isBoss ? 260 : 340)) % 2;
     const sprite = actorSprite(en.color, !!en.isBoss, actorFrame, en.id);
     ctx.drawImage(sprite, Math.round(en.x - sz/2), Math.round(en.y - sz/2 + bob), sz, sz);
+    if (en.hurtFlash > 0) {
+      const hx = Math.round(en.x - sz / 2), hy = Math.round(en.y - sz / 2 + bob);
+      drawPixelRect(hx + 5, hy + 7, 6, 4, '#fff1d0');
+      drawPixelRect(hx + sz - 11, hy + 13, 6, 4, '#fff1d0');
+      drawPixelRect(hx + Math.floor(sz / 2) - 3, hy + sz - 9, 6, 3, '#e63946');
+    }
     if (en.isBoss) {
       drawPixelRect(en.x - 24, en.y - 28, 48, 5, '#000');
       drawPixelRect(en.x - 23, en.y - 27, 46 * Math.max(0, en.hp / en.maxHp), 3, '#e63946');
@@ -1176,6 +1187,11 @@ function draw() {
       ctx.drawImage(playerSprite, Math.round(p.x - 8), Math.round(p.y - 10 + walkBob), 16, 20);
     }
     ctx.restore();
+    if (p.hurtFlash > 0) {
+      drawPixelRect(p.x - 9, p.y - 8, 5, 4, '#fff1d0');
+      drawPixelRect(p.x + 4, p.y - 2, 5, 4, '#e63946');
+      drawPixelRect(p.x - 3, p.y + 7, 6, 3, '#fff1d0');
+    }
   }
 
   state.bullets.forEach(bl => {
