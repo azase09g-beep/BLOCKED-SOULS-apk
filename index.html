@@ -498,6 +498,7 @@ function makeFloorTile(b,biome,variant) {
     else if(biome===7){g.fillStyle="#4b3a27";g.fillRect(4,4,24,24);g.fillStyle="#b18b4d";g.fillRect(6,6,20,20);g.fillStyle="#2a211b";g.fillRect(14,6,3,20);g.fillRect(6,14,20,3);g.fillStyle=b.accent;g.fillRect(12,12,7,7);}
     else if(biome===8){g.fillStyle="#38252b";g.fillRect(4,4,24,24);g.fillStyle="#72505a";g.fillRect(6,6,20,20);g.fillStyle=b.torch;g.fillRect(8,8,4,4);g.fillRect(20,8,4,4);g.fillRect(8,20,4,4);g.fillRect(20,20,4,4);g.fillStyle=b.accent;g.fillRect(13,11,6,10);}
     else{g.fillStyle="#17102c";g.fillRect(3,3,26,26);g.fillStyle="#44356f";g.fillRect(6,6,20,20);g.fillStyle=b.accent;g.fillRect(14,3,4,7);g.fillRect(14,22,4,7);g.fillRect(3,14,7,4);g.fillRect(22,14,7,4);g.fillStyle="#f2d7ff";g.fillRect(12,12,8,8);}
+    if(biome===10){g.fillStyle='#72e3e8';g.fillRect(5,5,5,5);g.fillRect(21,18,6,8);g.fillStyle='#b5fbff';g.fillRect(7,7,2,2);g.fillRect(23,20,2,3);}else if(biome===11){g.fillStyle='#314d32';g.fillRect(4,4,24,3);g.fillRect(4,25,24,3);g.fillStyle=b.accent;g.fillRect(8,7,3,18);g.fillRect(20,7,3,18);}else if(biome===12){g.fillStyle='#5a3d37';g.fillRect(4,5,24,22);g.fillStyle=b.torch;g.fillRect(7,8,5,3);g.fillRect(20,20,5,3);g.fillStyle='#e5b875';g.fillRect(14,8,4,16);}else if(biome===13){g.fillStyle='#090b14';g.fillRect(4,4,24,24);g.fillStyle=b.wallTop;g.fillRect(7,7,18,18);g.fillStyle=b.accent;g.fillRect(14,6,4,20);g.fillRect(6,14,20,4);}else if(biome===14){g.fillStyle='#4b172c';g.fillRect(4,4,24,24);g.fillStyle=b.torch;g.fillRect(8,8,5,5);g.fillRect(19,19,5,5);g.fillStyle='#f5c1bb';g.fillRect(14,12,4,8);}
     if(variant>=4){g.fillStyle=shadeColor(b.accent,-28);if(variant===4){g.fillRect(3,15,26,2);g.fillRect(15,3,2,26);}else if(variant===5){g.fillRect(5,5,22,2);g.fillRect(5,25,22,2);g.fillRect(5,5,2,22);g.fillRect(25,5,2,22);}else if(variant===6){g.fillRect(4,8,24,3);g.fillRect(8,4,3,24);g.fillStyle=b.torch;g.fillRect(13,13,6,6);}else{g.fillRect(4,4,24,24);g.fillStyle=b.floor;g.fillRect(7,7,18,18);g.fillStyle=b.accent;g.fillRect(14,5,4,22);g.fillRect(5,14,22,4);}}
     for(let i=0;i<10;i++){const x=2+Math.floor(rand()*28),y=2+Math.floor(rand()*28);g.fillStyle=rand()>.5?shadeColor(b.accent,-20):shadeColor(b.wallTop,-10);g.fillRect(x,y,1+(rand()>.72?1:0),1);}
   });
@@ -518,6 +519,7 @@ function makeWallTile(b,biome,variant) {
     else if(biome===7){g.fillStyle="#4d412e";g.fillRect(5,5,22,22);g.fillStyle="#b18b4d";g.fillRect(7,7,18,18);g.fillStyle="#2a211b";g.fillRect(14,7,4,18);g.fillRect(7,14,18,4);}
     else if(biome===8){g.fillStyle="#4e3740";g.fillRect(5,5,22,22);g.fillStyle="#80616b";g.fillRect(7,7,18,18);g.fillStyle=b.torch;g.fillRect(9,9,4,4);g.fillRect(19,19,4,4);}
     else{g.fillStyle="#2b2350";g.fillRect(5,5,22,22);g.fillStyle="#6655a0";g.fillRect(7,7,18,18);g.fillStyle=b.accent;g.fillRect(14,6,4,20);g.fillRect(6,14,20,4);}
+    if(biome===10){g.fillStyle='#72e3e8';g.fillRect(5,5,22,4);g.fillRect(5,23,22,4);g.fillStyle='#b5fbff';g.fillRect(13,9,6,14);}else if(biome===11){g.fillStyle='#314d32';g.fillRect(5,5,22,22);g.fillStyle=b.accent;g.fillRect(8,8,3,16);g.fillRect(21,8,3,16);}else if(biome===12){g.fillStyle='#5a3d37';g.fillRect(5,5,22,22);g.fillStyle=b.torch;g.fillRect(8,8,16,3);g.fillRect(8,21,16,3);}else if(biome===13){g.fillStyle='#090b14';g.fillRect(5,5,22,22);g.fillStyle=b.accent;g.fillRect(8,8,16,3);g.fillRect(8,21,16,3);g.fillRect(8,8,3,16);g.fillRect(21,8,3,16);}else if(biome===14){g.fillStyle='#4b172c';g.fillRect(5,5,22,22);g.fillStyle=b.torch;g.fillRect(8,8,5,5);g.fillRect(19,19,5,5);}
     if(variant>=3){g.fillStyle=shadeColor(b.accent,-24);if(variant===3){g.fillRect(4,8,24,3);g.fillRect(4,21,24,3);}else if(variant===4){g.fillRect(7,4,3,24);g.fillRect(22,4,3,24);g.fillStyle=b.torch;g.fillRect(14,12,4,8);}else{g.fillRect(5,5,22,22);g.fillStyle=b.wall;g.fillRect(8,8,16,16);g.fillStyle=b.accent;g.fillRect(14,8,4,16);g.fillRect(8,14,16,4);}}
     for(let i=0;i<8;i++){const x=3+Math.floor(rand()*26),y=3+Math.floor(rand()*26);g.fillStyle=rand()>.5?shadeColor(b.wallTop,10):"#17111f";g.fillRect(x,y,2,1);}
     g.fillStyle="#0b0911";g.fillRect(0,0,32,1);g.fillRect(0,0,1,32);
@@ -891,8 +893,9 @@ function generateFloor(floorNum) {
   const biomeIdx = (floorNum - 1) % BIOMES.length;
   const coords = ['3,3'];
   const dirs = [[1,0], [-1,0], [0,1], [0,-1]];
+  const roomCount=15+Math.floor(Math.random()*7);
 
-  while (coords.length < 17) {
+  while (coords.length < roomCount) {
     const base = coords[Math.floor(Math.random() * coords.length)].split(',').map(Number);
     const d = dirs[Math.floor(Math.random() * dirs.length)];
     const nx = base[0] + d[0];
@@ -904,8 +907,9 @@ function generateFloor(floorNum) {
   }
 
   coords.forEach((key, idx) => {
-    const roomW=[480,512,544,576,608][Math.floor(Math.random()*5)];
-    const roomH=[232,256,280,304,328][Math.floor(Math.random()*5)];
+    const roomProfiles=[{id:'small',w:416,h:224},{id:'wide',w:608,h:240},{id:'tall',w:448,h:328},{id:'large',w:608,h:328},{id:'long',w:576,h:224},{id:'compact',w:480,h:280},{id:'broad',w:544,h:304},{id:'narrow',w:432,h:256}];
+    const profile=roomProfiles[Math.floor(Math.random()*roomProfiles.length)];
+    const roomW=profile.w,roomH=profile.h;
     const bounds={left:Math.round((W-roomW)/2),top:Math.round((H-roomH)/2),right:Math.round((W+roomW)/2),bottom:Math.round((H+roomH)/2),width:roomW,height:roomH};
     let type = 'combat';
     if (idx === 0) type = 'start';
@@ -930,14 +934,16 @@ function generateFloor(floorNum) {
       itemDrop: null,
       relicReward: null,
       roomSeed: floorNum * 1000 + idx,
+      layout: profile.id,
       bounds
     };
 
-    for (let i = 0; i < 24; i++) {
+    const decorCount=profile.id==='small'?12:profile.id==='large'?30:20;
+    for (let i = 0; i < decorCount; i++) {
       room.decor.push({
         x: bounds.left+44+Math.random()*(bounds.width-88),
         y: bounds.top+44+Math.random()*(bounds.height-88),
-        kind: (i + biomeIdx * 2) % 6
+        kind: (i + biomeIdx * 2 + idx) % DECOR_SPRITES[biomeIdx].length
       });
     }
 
@@ -946,7 +952,7 @@ function generateFloor(floorNum) {
         x: bounds.left+64+Math.random()*(bounds.width-128),
         y: bounds.top+58+Math.random()*(bounds.height-116),
         hp: 2,
-        kind: (i + biomeIdx) % PROP_SPRITES[biomeIdx].length
+        kind: (i + biomeIdx + idx) % PROP_SPRITES[biomeIdx].length
       });
     }
 
