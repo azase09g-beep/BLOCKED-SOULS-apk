@@ -241,23 +241,25 @@
   button:disabled { opacity:.4; }
 
   .passive-hud{
-    width:168px;max-width:calc(100vw - 24px);margin-top:6px;padding:6px;
-    background:rgba(12,10,18,.94);border:3px solid #72578a;
-    box-shadow:3px 3px 0 #08060d,inset 0 0 0 2px #21182f;
-    color:#e9dff0;pointer-events:auto;
+    width:190px;max-width:calc(100vw - 20px);margin-top:5px;padding:4px;
+    background:rgba(8,7,13,.88);border:2px solid #3d334a;
+    box-shadow:2px 2px 0 #08060d;pointer-events:auto;
   }
-  .passive-hud-head{display:flex;justify-content:space-between;align-items:center;
-    margin-bottom:5px;padding:0 2px 4px;border-bottom:2px solid #554365;
-    color:#ffd27a;font-size:10px;font-weight:900;letter-spacing:1px;text-shadow:1px 1px #08060d}
-  .passive-hud-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
-    max-height:148px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#76518f #100d18}
-  .passive-slot{min-width:0;min-height:45px;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:2px;padding:3px 1px;background:#191324;border:2px solid #554365;
-    box-shadow:inset 0 0 0 1px #0a0810;text-align:center}
-  .passive-slot img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges}
-  .passive-slot span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    color:#d8cbe5;font-size:8px;line-height:1.1}
-  .passive-empty{grid-column:1/-1;padding:10px 4px;text-align:center;color:#887b96;font-size:9px}
+  .passive-hud-items{
+    display:grid;grid-template-columns:repeat(6,26px);justify-content:end;gap:3px;
+    max-height:176px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#76518f #100d18;
+  }
+  .passive-slot{
+    width:26px;height:26px;display:grid;place-items:center;padding:0;
+    background:transparent;border:0;box-shadow:none;
+  }
+  .passive-slot img{
+    display:block;width:24px;height:24px;object-fit:contain;
+    image-rendering:pixelated;image-rendering:crisp-edges;
+    filter:drop-shadow(1px 1px 0 #08060d);
+  }
+  .passive-slot:active img{transform:translateY(1px)}
+  #relicsDisplay{display:none}
 </style>
 </head>
 <body>
@@ -284,11 +286,7 @@
         <button id="btnRestart">RESTART</button>
       </div>
       <div id="minimap"></div>
-      <div id="passiveHud" class="passive-hud">
-        <div class="passive-hud-head">
-          <span id="passiveHudTitle">ПАССИВНЫЕ</span>
-          <span id="passiveHudCount">0</span>
-        </div>
+      <div id="passiveHud" class="passive-hud" aria-label="Passive items">
         <div id="passiveHudItems" class="passive-hud-items"></div>
       </div>
     </div>
@@ -1064,6 +1062,32 @@ function openMap(){
   const floorLabel=document.createElement('div');floorLabel.style.color='#e9c46a';floorLabel.style.fontSize='11px';floorLabel.style.fontWeight='900';floorLabel.textContent=TEXT[lang].biomeNames[current.biomeIdx];
   content.appendChild(grid);content.appendChild(legend);content.appendChild(floorLabel);modal.style.display='flex';
 }
+function renderPassiveHUD(){
+  const panel=document.getElementById('passiveHud');
+  const list=document.getElementById('passiveHudItems');
+  if(!panel||!list||!state.player)return;
+  const owned=state.player.relics
+    .map(id=>RELIC_CATALOG.find(item=>item.id===id))
+    .filter(Boolean);
+  list.innerHTML='';
+  panel.style.display=owned.length?'block':'none';
+  owned.forEach((item,index)=>{
+    const slot=document.createElement('div');
+    slot.className='passive-slot';
+    const label=lang==='ru'?(item.nameRu||item.name):(item.nameEn||item.name);
+    const description=lang==='ru'?item.descRu:item.descEn;
+    slot.title=label+(description?' — '+description:'');
+    slot.setAttribute('aria-label',slot.title);
+    slot.setAttribute('role','img');
+    slot.setAttribute('data-item-index',String(index));
+    const icon=document.createElement('img');
+    icon.src=relicSprite(item).toDataURL();
+    icon.alt=label;
+    slot.appendChild(icon);
+    list.appendChild(slot);
+  });
+}
+
 function renderMinimap() {
   const mm = document.getElementById('minimap');
   mm.innerHTML = '';
