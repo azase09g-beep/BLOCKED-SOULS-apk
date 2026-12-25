@@ -291,6 +291,7 @@
 <script>
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false; // preserve hard 8-bit pixels when sprites are scaled
 
 const W = 640;
 const H = 360;
