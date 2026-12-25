@@ -70,14 +70,14 @@
   #minimap {
     margin-top: 6px;
     display: grid;
-    grid-template-columns: repeat(5, 14px);
-    grid-template-rows: repeat(5, 14px);
+    grid-template-columns: repeat(7, 12px);
+    grid-template-rows: repeat(7, 12px);
     gap: 2px;
     background: rgba(10, 9, 15, 0.8);
     padding: 4px;
     border: 2px solid #3c3347;
   }
-  .mm-cell { width: 14px; height: 14px; background: transparent; border-radius: 2px; }
+  .mm-cell { width: 12px; height: 12px; background: transparent; border-radius: 0; border:1px solid #30263d; image-rendering:pixelated; }
   .mm-visited { background: #4a4259; }
   .mm-current { background: #f4a261; box-shadow: 0 0 5px #f4a261; }
   .mm-boss { background: #e63946; }
@@ -391,7 +391,7 @@ const TEXT = {
     gameOver: 'ВЫ ПОГИБЛИ — НАЖМИТЕ ЗАНОВО',
     bought: 'КУПЛЕНО: ',
     noCoins: 'НЕ ХВАТАЕТ МОНЕТ',
-    biomeNames: ['ПЕЩЕРЫ', 'ГРИБНИЦА', 'ПРЕИСПОДНЯЯ', 'СКЛЕП', 'БЕЗДНА'],
+    biomeNames: ['ПЕЩЕРЫ','ГРИБНИЦА','ПРЕИСПОДНЯЯ','СКЛЕП','БЕЗДНА','ЛЕДЯНАЯ КУЗНЯ','ЗАТОПЛЕННЫЕ РУИНЫ','ЧАСОВОЙ МЕХАНИЗМ','ПЕПЕЛЬНЫЙ САД','РАЗЛОМ СНОВ'],
     play:'ИГРАТЬ', settings:'НАСТРОЙКИ', controls:'УПРАВЛЕНИЕ', back:'НАЗАД', menu:'МЕНЮ',
     soundVolume:'ГРОМКОСТЬ ЭФФЕКТОВ', musicVolume:'ГРОМКОСТЬ МУЗЫКИ', stickSize:'РАЗМЕР СТИКОВ',
     sensitivity:'ЧУВСТВИТЕЛЬНОСТЬ', opacity:'ПРОЗРАЧНОСТЬ КНОПОК', vibration:'ВИБРАЦИЯ',
@@ -412,7 +412,7 @@ const TEXT = {
     gameOver: 'YOU DIED — PRESS RESTART',
     bought: 'BOUGHT: ',
     noCoins: 'NOT ENOUGH COINS',
-    biomeNames: ['CAVERN', 'FUNGAL', 'NETHER', 'CRYPT', 'ABYSS'],
+    biomeNames: ['CAVERN','FUNGAL','NETHER','CRYPT','ABYSS','FROST FORGE','DROWNED RUINS','CLOCKWORK','ASHEN GARDEN','DREAM RIFT'],
     play:'PLAY', settings:'SETTINGS', controls:'CONTROLS', back:'BACK', menu:'MENU',
     soundVolume:'SOUND EFFECT VOLUME', musicVolume:'MUSIC VOLUME', stickSize:'VIRTUAL STICK SIZE',
     sensitivity:'CONTROL SENSITIVITY', opacity:'BUTTON OPACITY', vibration:'VIBRATION',
@@ -425,8 +425,12 @@ const BIOMES = [
   { id: 'fungal', floor: '#1b2826', floorAlt: '#15201e', wall: '#314d47', wallTop: '#487067', accent: '#2ec4b6', torch: '#38b000' },
   { id: 'nether', floor: '#2b1618', floorAlt: '#221012', wall: '#59272b', wallTop: '#7d383e', accent: '#e63946', torch: '#ff5400' },
   { id: 'crypt',  floor: '#1f2229', floorAlt: '#181a20', wall: '#3f4554', wallTop: '#5b6378', accent: '#a8dadc', torch: '#4cc9f0' },
-  { id: 'abyss',  floor: '#161124', floorAlt: '#100c1c', wall: '#322452', wallTop: '#4c387a', accent: '#9b5de5', torch: '#f15bb5' }
-
+  { id: 'abyss',  floor: '#161124', floorAlt: '#100c1c', wall: '#322452', wallTop: '#4c387a', accent: '#9b5de5', torch: '#f15bb5' },
+  { id: 'frost', floor: '#172535', floorAlt: '#101c2b', wall: '#38566d', wallTop: '#6c9ab0', accent: '#a9e5ff', torch: '#62c5e8' },
+  { id: 'drowned', floor: '#142d32', floorAlt: '#0d2028', wall: '#28515a', wallTop: '#43818a', accent: '#4ed5c1', torch: '#2ab7a9' },
+  { id: 'clockwork', floor: '#29251d', floorAlt: '#1c1914', wall: '#66543a', wallTop: '#9b8052', accent: '#e4bd61', torch: '#f0a43b' },
+  { id: 'ashen', floor: '#282326', floorAlt: '#1b171b', wall: '#55434a', wallTop: '#80616b', accent: '#d27a68', torch: '#e76f51' },
+  { id: 'dream', floor: '#17152d', floorAlt: '#100e22', wall: '#3c326c', wallTop: '#6655a0', accent: '#c1a3ff', torch: '#f0a6ff' }
 ];
 
 // Procedural 8-bit texture atlas. Every sprite is authored on a tiny canvas
@@ -470,10 +474,14 @@ function makeFloorTile(b,biome,variant) {
     }else if(biome===3){
       g.fillStyle=b.wall;g.fillRect(3,4,26,24);g.fillStyle="#171922";g.fillRect(4,15,24,2);g.fillRect(15,4,2,11);g.fillRect(9,17,2,11);g.fillRect(23,17,2,11);
       g.fillStyle=b.wallTop;g.fillRect(5,5,9,8);g.fillRect(18,18,9,8);g.fillStyle=b.accent;g.fillRect(8,8,2,2);g.fillRect(22,21,2,2);g.fillRect(15,19,2,5);
-    }else{
+    }else if(biome===4){
       g.fillStyle="#0b0917";g.fillRect(3,3,26,26);g.fillStyle=b.wall;g.fillRect(5,5,22,22);g.fillStyle=b.accent;g.fillRect(14,4,4,2);g.fillRect(14,26,4,2);g.fillRect(4,14,2,4);g.fillRect(26,14,2,4);
       g.fillStyle="#d6b7ff";g.fillRect(15,9,2,5);g.fillRect(13,14,6,2);g.fillRect(15,17,2,5);g.fillStyle="#3e2d68";g.fillRect(8,8,3,2);g.fillRect(22,22,3,2);
-    }
+    }else if(biome===5){g.fillStyle="#9ecfe4";g.fillRect(4,5,24,3);g.fillRect(7,9,18,3);g.fillStyle="#d8f4ff";g.fillRect(8,13,16,3);g.fillRect(5,18,22,3);g.fillStyle=b.accent;g.fillRect(13,6,5,3);}
+    else if(biome===6){g.fillStyle="#0b2930";g.fillRect(4,4,24,24);g.fillStyle="#2b6570";g.fillRect(7,7,18,18);g.fillStyle=b.accent;g.fillRect(9,9,3,3);g.fillRect(20,18,4,3);g.fillRect(14,14,4,7);}
+    else if(biome===7){g.fillStyle="#4b3a27";g.fillRect(4,4,24,24);g.fillStyle="#b18b4d";g.fillRect(6,6,20,20);g.fillStyle="#2a211b";g.fillRect(14,6,3,20);g.fillRect(6,14,20,3);g.fillStyle=b.accent;g.fillRect(12,12,7,7);}
+    else if(biome===8){g.fillStyle="#38252b";g.fillRect(4,4,24,24);g.fillStyle="#72505a";g.fillRect(6,6,20,20);g.fillStyle=b.torch;g.fillRect(8,8,4,4);g.fillRect(20,8,4,4);g.fillRect(8,20,4,4);g.fillRect(20,20,4,4);g.fillStyle=b.accent;g.fillRect(13,11,6,10);}
+    else{g.fillStyle="#17102c";g.fillRect(3,3,26,26);g.fillStyle="#44356f";g.fillRect(6,6,20,20);g.fillStyle=b.accent;g.fillRect(14,3,4,7);g.fillRect(14,22,4,7);g.fillRect(3,14,7,4);g.fillRect(22,14,7,4);g.fillStyle="#f2d7ff";g.fillRect(12,12,8,8);}
     for(let i=0;i<10;i++){const x=2+Math.floor(rand()*28),y=2+Math.floor(rand()*28);g.fillStyle=rand()>.5?shadeColor(b.accent,-20):shadeColor(b.wallTop,-10);g.fillRect(x,y,1+(rand()>.72?1:0),1);}
   });
 }
@@ -487,7 +495,12 @@ function makeWallTile(b,biome,variant) {
     else if(biome===1){g.fillStyle="#1d3934";g.fillRect(5,5,22,22);g.fillStyle=b.accent;g.fillRect(6,7,3,18);g.fillRect(9,21,13,3);g.fillRect(20,8,3,13);g.fillStyle="#91b97b";g.fillRect(8,7,2,4);g.fillRect(20,9,2,3);}
     else if(biome===2){g.fillStyle="#3e171d";g.fillRect(4,4,24,24);g.fillStyle="#1b0c12";g.fillRect(8,4,3,12);g.fillRect(8,16,14,3);g.fillRect(19,19,3,9);g.fillStyle=b.torch;g.fillRect(9,14,11,2);g.fillStyle="#ffbb55";g.fillRect(11,14,5,1);}
     else if(biome===3){g.fillStyle="#282d3a";g.fillRect(5,5,22,22);g.fillStyle=b.wallTop;g.fillRect(7,7,18,4);g.fillRect(7,21,18,4);g.fillRect(7,11,3,10);g.fillRect(22,11,3,10);g.fillStyle=b.accent;g.fillRect(14,12,4,7);g.fillRect(12,14,8,3);}
-    else{g.fillStyle="#211833";g.fillRect(5,5,22,22);g.fillStyle=b.accent;g.fillRect(14,4,4,5);g.fillRect(14,23,4,5);g.fillRect(4,14,5,4);g.fillRect(23,14,5,4);g.fillStyle="#d9b8ff";g.fillRect(14,12,4,8);g.fillRect(12,14,8,4);}
+    else if(biome===4){g.fillStyle="#211833";g.fillRect(5,5,22,22);g.fillStyle=b.accent;g.fillRect(14,4,4,5);g.fillRect(14,23,4,5);g.fillRect(4,14,5,4);g.fillRect(23,14,5,4);g.fillStyle="#d9b8ff";g.fillRect(14,12,4,8);g.fillRect(12,14,8,4);}
+    else if(biome===5){g.fillStyle="#486a82";g.fillRect(5,5,22,22);g.fillStyle="#d0f2ff";g.fillRect(7,7,18,3);g.fillRect(7,22,18,3);g.fillStyle=b.accent;g.fillRect(13,9,6,14);}
+    else if(biome===6){g.fillStyle="#1d424b";g.fillRect(5,5,22,22);g.fillStyle="#43818a";g.fillRect(7,7,18,18);g.fillStyle=b.accent;g.fillRect(9,9,3,14);g.fillRect(20,9,3,14);}
+    else if(biome===7){g.fillStyle="#4d412e";g.fillRect(5,5,22,22);g.fillStyle="#b18b4d";g.fillRect(7,7,18,18);g.fillStyle="#2a211b";g.fillRect(14,7,4,18);g.fillRect(7,14,18,4);}
+    else if(biome===8){g.fillStyle="#4e3740";g.fillRect(5,5,22,22);g.fillStyle="#80616b";g.fillRect(7,7,18,18);g.fillStyle=b.torch;g.fillRect(9,9,4,4);g.fillRect(19,19,4,4);}
+    else{g.fillStyle="#2b2350";g.fillRect(5,5,22,22);g.fillStyle="#6655a0";g.fillRect(7,7,18,18);g.fillStyle=b.accent;g.fillRect(14,6,4,20);g.fillRect(6,14,20,4);}
     for(let i=0;i<8;i++){const x=3+Math.floor(rand()*26),y=3+Math.floor(rand()*26);g.fillStyle=rand()>.5?shadeColor(b.wallTop,10):"#17111f";g.fillRect(x,y,2,1);}
     g.fillStyle="#0b0911";g.fillRect(0,0,32,1);g.fillRect(0,0,1,32);
   });
@@ -624,7 +637,7 @@ const BASE_ENEMY_NAMES = [
   'Stone Golem', 'Mycelium Pod', 'Hell Hound', 'Tomb Knight', 'Shadow Leech'
 ];
 for (let i = 0; i < 57; i++) {
-  const bIdx = i % 5;
+  const bIdx = i % BIOMES.length;
   MONSTER_TYPES.push({
     id: i + 1,
     name: `${BASE_ENEMY_NAMES[i % BASE_ENEMY_NAMES.length]} #${i + 1}`,
@@ -638,17 +651,10 @@ for (let i = 0; i < 57; i++) {
   });
 }
 
-for (let i = 0; i < 20; i++) {
-  const bIdx = i % 5;
-  BOSS_TYPES.push({
-    id: i + 1,
-    name: `LORD OF ${BIOMES[bIdx].id.toUpperCase()} MK-${Math.floor(i / 5) + 1}`,
-    biome: bIdx,
-    hp: 110 + i * 18,
-    color: ['#ff9f1c', '#00f5d4', '#ff0054', '#4cc9f0', '#b5179e'][bIdx],
-    archetype: i % 8,
-    spriteSeed: 9000 + i * 37
-  });
+const BIOME_BOSS_NAMES=['CAVE TYRANT','SPORE MATRIARCH','ASH COLOSSUS','CRYPT REGENT','ABYSSAL ORACLE','FROST WARDEN','DROWNED KING','CLOCKWORK ARCHON','ASHEN GARDENER','DREAM EATER'];
+for(let i=0;i<BIOMES.length*3;i++){
+  const bIdx=Math.floor(i/3),variant=i%3;
+  BOSS_TYPES.push({id:i+1,name:BIOME_BOSS_NAMES[bIdx]+' '+['I','II','III'][variant],biome:bIdx,floor:bIdx+1,hp:125+bIdx*16+variant*28,color:[BIOMES[bIdx].torch,BIOMES[bIdx].accent,BIOMES[bIdx].wallTop][variant],archetype:(bIdx*3+variant)%8,spriteSeed:9000+i*37});
 }
 
 let state = {};
@@ -686,7 +692,7 @@ function initGame() {
       relics: ['rift_blossom']
     },
     rooms: {},
-    currentCoord: '2,2',
+    currentCoord: '3,3',
     bullets: [],
     enemyBullets: [],
     rifts: [],
@@ -702,21 +708,24 @@ function initGame() {
 function generateFloor(floorNum) {
   state.rooms = {};
   const biomeIdx = (floorNum - 1) % BIOMES.length;
-  const coords = ['2,2'];
+  const coords = ['3,3'];
   const dirs = [[1,0], [-1,0], [0,1], [0,-1]];
 
-  while (coords.length < 12) {
+  while (coords.length < 17) {
     const base = coords[Math.floor(Math.random() * coords.length)].split(',').map(Number);
     const d = dirs[Math.floor(Math.random() * dirs.length)];
     const nx = base[0] + d[0];
     const ny = base[1] + d[1];
-    if (nx >= 0 && nx < 5 && ny >= 0 && ny < 5) {
+    if (nx >= 0 && nx < 7 && ny >= 0 && ny < 7) {
       const key = `${nx},${ny}`;
       if (!coords.includes(key)) coords.push(key);
     }
   }
 
   coords.forEach((key, idx) => {
+    const roomW=[480,512,544,576,608][Math.floor(Math.random()*5)];
+    const roomH=[232,256,280,304,328][Math.floor(Math.random()*5)];
+    const bounds={left:Math.round((W-roomW)/2),top:Math.round((H-roomH)/2),right:Math.round((W+roomW)/2),bottom:Math.round((H+roomH)/2),width:roomW,height:roomH};
     let type = 'combat';
     if (idx === 0) type = 'start';
     else if (idx === coords.length - 1) type = 'boss';
@@ -739,21 +748,22 @@ function generateFloor(floorNum) {
       shopOffers: [],
       itemDrop: null,
       relicReward: null,
-      roomSeed: floorNum * 1000 + idx
+      roomSeed: floorNum * 1000 + idx,
+      bounds
     };
 
     for (let i = 0; i < 24; i++) {
       room.decor.push({
-        x: 48 + Math.random() * (W - 96),
-        y: 48 + Math.random() * (H - 96),
+        x: bounds.left+44+Math.random()*(bounds.width-88),
+        y: bounds.top+44+Math.random()*(bounds.height-88),
         kind: (i + biomeIdx * 2) % 6
       });
     }
 
     for (let i = 0; i < 6; i++) {
       room.props.push({
-        x: 80 + Math.random() * (W - 160),
-        y: 70 + Math.random() * (H - 140),
+        x: bounds.left+64+Math.random()*(bounds.width-128),
+        y: bounds.top+58+Math.random()*(bounds.height-116),
         hp: 2,
         kind: (i + biomeIdx) % PROP_SPRITES[biomeIdx].length
       });
@@ -776,8 +786,8 @@ function generateFloor(floorNum) {
         const tmpl = biomeEnemies[Math.floor(Math.random() * biomeEnemies.length)];
         room.enemies.push({
           ...tmpl,
-          x: 110 + Math.random() * (W - 220),
-          y: 80 + Math.random() * (H - 160),
+          x: bounds.left+70+Math.random()*(bounds.width-140),
+          y: bounds.top+60+Math.random()*(bounds.height-120),
           maxHp: tmpl.hp + floorNum * 3,
           hp: tmpl.hp + floorNum * 3,
           cd: 1 + Math.random(),
@@ -785,7 +795,8 @@ function generateFloor(floorNum) {
         });
       }
     } else if (type === 'boss') {
-      const bossTmpl = BOSS_TYPES[(floorNum - 1) % BOSS_TYPES.length];
+      const bossPool=BOSS_TYPES.filter(b=>b.biome===biomeIdx);
+      const bossTmpl=bossPool[Math.floor(Math.random()*bossPool.length)];
       room.enemies.push({
         ...bossTmpl,
         x: W / 2,
@@ -801,7 +812,7 @@ function generateFloor(floorNum) {
     state.rooms[key] = room;
   });
 
-  state.currentCoord = '2,2';
+  state.currentCoord = '3,3';
   state.player.x = W / 2;
   state.player.y = H / 2;
   renderMinimap();
@@ -821,8 +832,8 @@ function getNeighbors(key) {
 function renderMinimap() {
   const mm = document.getElementById('minimap');
   mm.innerHTML = '';
-  for (let y = 0; y < 5; y++) {
-    for (let x = 0; x < 5; x++) {
+  for (let y = 0; y < 7; y++) {
+    for (let x = 0; x < 7; x++) {
       const k = `${x},${y}`;
       const cell = document.createElement('div');
       cell.className = 'mm-cell';
