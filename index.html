@@ -257,6 +257,7 @@
     <div style="display:flex; flex-direction:column; align-items:flex-end;">
       <div class="top-btns">
         <button id="btnMenu">MENU</button>
+        <button id="btnMap">MAP</button>
         <button id="btnSettings">SETTINGS</button>
         <button id="btnLang">RU / EN</button>
         <button id="btnArchive">ARCHIVE</button>
@@ -1002,6 +1003,38 @@ function getNeighbors(key) {
   };
 }
 
+function openMap(){
+  gamePaused=true;
+  stopMusic();
+  const modal=document.getElementById("modal");
+  const content=document.getElementById("modalContent");
+  document.getElementById("modalTitle").textContent=lang==="ru"?"КАРТА ЭТАЖА":"FLOOR MAP";
+  content.innerHTML="";
+  content.style.display="grid";
+  content.style.gridTemplateColumns="repeat(7,minmax(26px,1fr))";
+  content.style.gap="5px";
+  for(let y=0;y<7;y++){
+    for(let x=0;x<7;x++){
+      const key=x+","+y;
+      const room=state.rooms[key];
+      const cell=document.createElement("div");
+      cell.style.aspectRatio="1";
+      cell.style.display="grid";
+      cell.style.placeItems="center";
+      cell.style.border="3px solid #554365";
+      cell.style.background="#100d18";
+      cell.style.color="#eee0ff";
+      cell.style.fontWeight="bold";
+      cell.textContent="";
+      if(room&&room.visited){
+        cell.style.background=key===state.currentCoord?"#ffd27a":room.type==="boss"?"#8e2639":room.type==="shop"?"#80652c":room.type==="treasure"?"#236f68":"#4d425f";
+        cell.textContent=key===state.currentCoord?"●":room.type==="boss"?"B":room.type==="shop"?"$":room.type==="treasure"?"T":room.type==="secret"?"?":room.type==="rest"?"+":"·";
+      }
+      content.appendChild(cell);
+    }
+  }
+  modal.style.display="flex";
+}
 function renderMinimap() {
   const mm = document.getElementById('minimap');
   mm.innerHTML = '';
@@ -1703,6 +1736,7 @@ function closeSettings(){
   else{gamePaused=false;startMusic();}
 }
 document.getElementById('btnLang').onclick=toggleLanguage;
+document.getElementById('btnMap').onclick=openMap;
 document.getElementById('btnMenu').onclick=openMainMenu;
 document.getElementById('btnSettings').onclick=openSettings;
 document.getElementById('btnInventory').onclick=openInventory;
